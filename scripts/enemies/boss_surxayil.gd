@@ -72,15 +72,27 @@ func _build_visuals() -> void:
 	_mat.emission = Color(0.9, 0.2, 0.05)
 	_mat.emission_energy_multiplier = 0.0
 
-	var capsule := CapsuleMesh.new()
-	capsule.radius = 0.7
-	capsule.height = 3.2
-	capsule.material = _mat
+	var surxayil_glb := ModelLoader.instantiate_model("enemies/boss_surxayil")
+	if surxayil_glb != null:
+		surxayil_glb.name = "BossSurxayilGLB"
+		surxayil_glb.scale = Vector3(1.15, 1.15, 1.15)
+		add_child(surxayil_glb)
+		var torso_mi := surxayil_glb.find_child("Torso", true, false) as MeshInstance3D
+		if torso_mi != null:
+			torso_mi.material_override = _mat
+			_body = torso_mi
+		else:
+			_body = ModelLoader.find_first_mesh(surxayil_glb)
+	else:
+		var capsule := CapsuleMesh.new()
+		capsule.radius = 0.7
+		capsule.height = 3.2
+		capsule.material = _mat
 
-	_body = MeshInstance3D.new()
-	_body.mesh = capsule
-	_body.position.y = 1.6
-	add_child(_body)
+		_body = MeshInstance3D.new()
+		_body.mesh = capsule
+		_body.position.y = 1.6
+		add_child(_body)
 
 	var col := CollisionShape3D.new()
 	var shape := CapsuleShape3D.new()

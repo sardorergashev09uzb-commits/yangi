@@ -57,15 +57,6 @@ func _build_visuals() -> void:
 	rune_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	rune_mat.albedo_color = Color(0.2, 0.75, 1.0) # Moviy qadimiy runa nuri
 
-	# 1. Ulkan tosh tana (Massive Stone Torso)
-	var torso := MeshInstance3D.new()
-	var tbox := BoxMesh.new()
-	tbox.size = Vector3(3.2, 4.2, 2.4)
-	torso.mesh = tbox
-	torso.material_override = stone_mat
-	torso.position.y = 4.8
-	add_child(torso)
-
 	var col := CollisionShape3D.new()
 	var shape := BoxShape3D.new()
 	shape.size = Vector3(3.4, 7.5, 2.6)
@@ -73,51 +64,71 @@ func _build_visuals() -> void:
 	col.position.y = 4.2
 	add_child(col)
 
-	# 2. Ko'krakdagi moviy runik yadro (Runic Weakpoint Core)
-	_rune_core = MeshInstance3D.new()
-	var csph := SphereMesh.new()
-	csph.radius = 0.65
-	csph.height = 1.3
-	_rune_core.mesh = csph
-	_rune_core.material_override = rune_mat
-	_rune_core.position = Vector3(0, 5.2, -1.25)
-	add_child(_rune_core)
+	var colossus_glb := ModelLoader.instantiate_model("enemies/boss_colossus")
+	if colossus_glb != null:
+		colossus_glb.name = "BossColossusGLB"
+		colossus_glb.scale = Vector3(1.85, 1.85, 1.85)
+		add_child(colossus_glb)
+		var core_mi := colossus_glb.find_child("Core", true, false) as MeshInstance3D
+		if core_mi != null:
+			_rune_core = core_mi
+		else:
+			_rune_core = ModelLoader.find_first_mesh(colossus_glb)
+		for side in [-1.0, 1.0]:
+			var arm_pivot := Node3D.new()
+			arm_pivot.position = Vector3(side * 2.4, 5.8, 0.0)
+			add_child(arm_pivot)
+			_arms.append(arm_pivot)
+	else:
+		var torso := MeshInstance3D.new()
+		var tbox := BoxMesh.new()
+		tbox.size = Vector3(3.2, 4.2, 2.4)
+		torso.mesh = tbox
+		torso.material_override = stone_mat
+		torso.position.y = 4.8
+		add_child(torso)
 
-	# 3. Katta tosh bosh (Boulder Head)
-	var head := MeshInstance3D.new()
-	var hbox := BoxMesh.new()
-	hbox.size = Vector3(1.6, 1.6, 1.6)
-	head.mesh = hbox
-	head.material_override = stone_mat
-	head.position = Vector3(0, 7.6, -0.2)
-	add_child(head)
+		_rune_core = MeshInstance3D.new()
+		var csph := SphereMesh.new()
+		csph.radius = 0.65
+		csph.height = 1.3
+		_rune_core.mesh = csph
+		_rune_core.material_override = rune_mat
+		_rune_core.position = Vector3(0, 5.2, -1.25)
+		add_child(_rune_core)
 
-	# 4. Gigant tosh qo'llar (Colossal Stone Fists)
-	for side in [-1.0, 1.0]:
-		var arm := Node3D.new()
-		arm.position = Vector3(side * 2.4, 5.8, 0.0)
-		add_child(arm)
-		_arms.append(arm)
+		var head := MeshInstance3D.new()
+		var hbox := BoxMesh.new()
+		hbox.size = Vector3(1.6, 1.6, 1.6)
+		head.mesh = hbox
+		head.material_override = stone_mat
+		head.position = Vector3(0, 7.6, -0.2)
+		add_child(head)
 
-		var abox := BoxMesh.new()
-		abox.size = Vector3(1.2, 4.5, 1.2)
-		var arm_mesh := MeshInstance3D.new()
-		arm_mesh.mesh = abox
-		arm_mesh.material_override = stone_mat
-		arm_mesh.position = Vector3(0, -1.8, 0)
-		arm.add_child(arm_mesh)
+		for side in [-1.0, 1.0]:
+			var arm := Node3D.new()
+			arm.position = Vector3(side * 2.4, 5.8, 0.0)
+			add_child(arm)
+			_arms.append(arm)
 
-	# 5. Tosh ustun oyoqlar (Pillar Legs)
-	for side in [-1.0, 1.0]:
-		var leg := MeshInstance3D.new()
-		var lcyl := CylinderMesh.new()
-		lcyl.top_radius = 0.8
-		lcyl.bottom_radius = 1.1
-		lcyl.height = 3.2
-		leg.mesh = lcyl
-		leg.material_override = stone_mat
-		leg.position = Vector3(side * 1.1, 1.6, 0.0)
-		add_child(leg)
+			var abox := BoxMesh.new()
+			abox.size = Vector3(1.2, 4.5, 1.2)
+			var arm_mesh := MeshInstance3D.new()
+			arm_mesh.mesh = abox
+			arm_mesh.material_override = stone_mat
+			arm_mesh.position = Vector3(0, -1.8, 0)
+			arm.add_child(arm_mesh)
+
+		for side in [-1.0, 1.0]:
+			var leg := MeshInstance3D.new()
+			var lcyl := CylinderMesh.new()
+			lcyl.top_radius = 0.8
+			lcyl.bottom_radius = 1.1
+			lcyl.height = 3.2
+			leg.mesh = lcyl
+			leg.material_override = stone_mat
+			leg.position = Vector3(side * 1.1, 1.6, 0.0)
+			add_child(leg)
 
 
 func _physics_process(delta: float) -> void:

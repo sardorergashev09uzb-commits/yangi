@@ -61,46 +61,49 @@ func _build_visuals() -> void:
 	_mat.albedo_color = Color(0.25, 0.18, 0.15) # Qoramtir charm zirh
 	_mat.roughness = 0.7
 
-	# 1. Tana (Torso)
-	var torso := MeshInstance3D.new()
-	var tbox := BoxMesh.new()
-	tbox.size = Vector3(0.9, 1.0, 0.5)
-	torso.mesh = tbox
-	torso.material_override = _mat
-	torso.position.y = 1.2
-	_visual_root.add_child(torso)
+	var chief_glb := ModelLoader.instantiate_model("enemies/bandit_chief")
+	if chief_glb != null:
+		chief_glb.name = "BanditChiefGLB"
+		chief_glb.rotation_degrees.y = 180.0
+		_visual_root.add_child(chief_glb)
+	else:
+		var torso := MeshInstance3D.new()
+		var tbox := BoxMesh.new()
+		tbox.size = Vector3(0.9, 1.0, 0.5)
+		torso.mesh = tbox
+		torso.material_override = _mat
+		torso.position.y = 1.2
+		_visual_root.add_child(torso)
 
-	# 2. Yelka zirhlari (Spiked Pauldrons)
-	var pmat := StandardMaterial3D.new()
-	pmat.albedo_color = Color(0.65, 0.65, 0.72)
-	pmat.metallic = 0.9
-	for s in [-1.0, 1.0]:
-		var pauldron := MeshInstance3D.new()
-		var pbox := BoxMesh.new()
-		pbox.size = Vector3(0.35, 0.25, 0.4)
-		pauldron.mesh = pbox
-		pauldron.material_override = pmat
-		pauldron.position = Vector3(s * 0.55, 1.65, 0)
-		_visual_root.add_child(pauldron)
+		var pmat := StandardMaterial3D.new()
+		pmat.albedo_color = Color(0.65, 0.65, 0.72)
+		pmat.metallic = 0.9
+		for s in [-1.0, 1.0]:
+			var pauldron := MeshInstance3D.new()
+			var pbox := BoxMesh.new()
+			pbox.size = Vector3(0.35, 0.25, 0.4)
+			pauldron.mesh = pbox
+			pauldron.material_override = pmat
+			pauldron.position = Vector3(s * 0.55, 1.65, 0)
+			_visual_root.add_child(pauldron)
 
-	# 3. Bosh va Temir Dubulg'a (Spiked Helmet)
-	var head := MeshInstance3D.new()
-	var s_mesh := SphereMesh.new()
-	s_mesh.radius = 0.24
-	s_mesh.height = 0.48
-	head.mesh = s_mesh
-	head.position.y = 1.95
-	_visual_root.add_child(head)
+		var head := MeshInstance3D.new()
+		var s_mesh := SphereMesh.new()
+		s_mesh.radius = 0.24
+		s_mesh.height = 0.48
+		head.mesh = s_mesh
+		head.position.y = 1.95
+		_visual_root.add_child(head)
 
-	var helm := MeshInstance3D.new()
-	var c_mesh := CylinderMesh.new()
-	c_mesh.top_radius = 0.02
-	c_mesh.bottom_radius = 0.26
-	c_mesh.height = 0.4
-	helm.mesh = c_mesh
-	helm.material_override = pmat
-	helm.position.y = 2.2
-	_visual_root.add_child(helm)
+		var helm := MeshInstance3D.new()
+		var c_mesh := CylinderMesh.new()
+		c_mesh.top_radius = 0.02
+		c_mesh.bottom_radius = 0.26
+		c_mesh.height = 0.4
+		helm.mesh = c_mesh
+		helm.material_override = pmat
+		helm.position.y = 2.2
+		_visual_root.add_child(helm)
 
 	# 4. Qo'sh Shamshirlar (Dual Scimitars)
 	for s in [-1.0, 1.0]:

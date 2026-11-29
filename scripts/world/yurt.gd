@@ -12,57 +12,59 @@ func _ready() -> void:
 
 
 func _build_yurt() -> void:
-	# 1. O'tovning oq kigiz devori (Cylinder)
-	var wall := MeshInstance3D.new()
-	var cyl := CylinderMesh.new()
-	cyl.top_radius = 3.6
-	cyl.bottom_radius = 3.8
-	cyl.height = 1.9
-	var wall_mat := StandardMaterial3D.new()
-	wall_mat.albedo_color = Color(0.92, 0.88, 0.82) # Oq kigiz / namat
-	wall_mat.roughness = 0.95
-	wall.mesh = cyl
-	wall.material_override = wall_mat
-	wall.position.y = 0.95
-	add_child(wall)
+	var yurt_glb := ModelLoader.instantiate_model("world/yurt")
+	if yurt_glb != null:
+		yurt_glb.name = "BoysunYurtGLB"
+		yurt_glb.rotation_degrees.y = 180.0
+		add_child(yurt_glb)
+	else:
+		var wall := MeshInstance3D.new()
+		var cyl := CylinderMesh.new()
+		cyl.top_radius = 3.6
+		cyl.bottom_radius = 3.8
+		cyl.height = 1.9
+		var wall_mat := StandardMaterial3D.new()
+		wall_mat.albedo_color = Color(0.92, 0.88, 0.82)
+		wall_mat.roughness = 0.95
+		wall.mesh = cyl
+		wall.material_override = wall_mat
+		wall.position.y = 0.95
+		add_child(wall)
 
-	# Qizil baxmal belbog' (namat bezagi)
-	var belt := MeshInstance3D.new()
-	var bcyl := CylinderMesh.new()
-	bcyl.top_radius = 3.72
-	bcyl.bottom_radius = 3.75
-	bcyl.height = 0.35
-	var belt_mat := StandardMaterial3D.new()
-	belt_mat.albedo_color = Color(0.72, 0.16, 0.15) # Qizil belbog'
-	belt.mesh = bcyl
-	belt.material_override = belt_mat
-	belt.position.y = 1.2
-	add_child(belt)
+		var belt := MeshInstance3D.new()
+		var bcyl := CylinderMesh.new()
+		bcyl.top_radius = 3.72
+		bcyl.bottom_radius = 3.75
+		bcyl.height = 0.35
+		var belt_mat := StandardMaterial3D.new()
+		belt_mat.albedo_color = Color(0.72, 0.16, 0.15)
+		belt.mesh = bcyl
+		belt.material_override = belt_mat
+		belt.position.y = 1.2
+		add_child(belt)
 
-	# 2. Gumbaz (Tom / Chang'aroq)
-	var roof := MeshInstance3D.new()
-	var cone := CylinderMesh.new()
-	cone.top_radius = 0.6 # Chang'aroq teshigi
-	cone.bottom_radius = 3.85
-	cone.height = 1.6
-	var roof_mat := StandardMaterial3D.new()
-	roof_mat.albedo_color = Color(0.88, 0.84, 0.78)
-	roof_mat.roughness = 0.95
-	roof.mesh = cone
-	roof.material_override = roof_mat
-	roof.position.y = 2.7
-	add_child(roof)
+		var roof := MeshInstance3D.new()
+		var cone := CylinderMesh.new()
+		cone.top_radius = 0.6
+		cone.bottom_radius = 3.85
+		cone.height = 1.6
+		var roof_mat := StandardMaterial3D.new()
+		roof_mat.albedo_color = Color(0.88, 0.84, 0.78)
+		roof_mat.roughness = 0.95
+		roof.mesh = cone
+		roof.material_override = roof_mat
+		roof.position.y = 2.7
+		add_child(roof)
 
-	# 3. Yog'och o'ymakor eshik
-	var door := MeshInstance3D.new()
-	var dbox := BoxMesh.new()
-	dbox.size = Vector3(1.2, 1.6, 0.2)
-	var door_mat := StandardMaterial3D.new()
-	door_mat.albedo_color = Color(0.36, 0.22, 0.12)
-	door.mesh = dbox
-	door.material_override = door_mat
-	door.position = Vector3(0, 0.8, 3.65)
-	add_child(door)
+		var door := MeshInstance3D.new()
+		var dbox := BoxMesh.new()
+		dbox.size = Vector3(1.2, 1.6, 0.2)
+		var door_mat := StandardMaterial3D.new()
+		door_mat.albedo_color = Color(0.36, 0.22, 0.12)
+		door.mesh = dbox
+		door.material_override = door_mat
+		door.position = Vector3(0, 0.8, 3.65)
+		add_child(door)
 
 	# Kolliziya
 	var col := CollisionShape3D.new()

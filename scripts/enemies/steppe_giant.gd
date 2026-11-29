@@ -51,22 +51,34 @@ func _build_visuals() -> void:
 	_mat.emission = Color(0.8, 0.4, 0.1)
 	_mat.emission_energy_multiplier = 0.0
 
-	var torso := BoxMesh.new()
-	torso.size = Vector3(2.2, 3.2, 1.8)
-	torso.material = _mat
+	var giant_glb := ModelLoader.instantiate_model("enemies/steppe_giant")
+	if giant_glb != null:
+		giant_glb.name = "SteppeGiantGLB"
+		giant_glb.scale = Vector3(1.55, 1.55, 1.55)
+		add_child(giant_glb)
+		var torso_mi := giant_glb.find_child("Torso", true, false) as MeshInstance3D
+		if torso_mi != null:
+			torso_mi.material_override = _mat
+			_body = torso_mi
+		else:
+			_body = ModelLoader.find_first_mesh(giant_glb)
+	else:
+		var torso := BoxMesh.new()
+		torso.size = Vector3(2.2, 3.2, 1.8)
+		torso.material = _mat
 
-	_body = MeshInstance3D.new()
-	_body.mesh = torso
-	_body.position.y = 2.2
-	add_child(_body)
+		_body = MeshInstance3D.new()
+		_body.mesh = torso
+		_body.position.y = 2.2
+		add_child(_body)
 
-	var head := MeshInstance3D.new()
-	var head_mesh := BoxMesh.new()
-	head_mesh.size = Vector3(1.2, 1.1, 1.2)
-	head_mesh.material = _mat
-	head.mesh = head_mesh
-	head.position = Vector3(0, 4.2, 0)
-	add_child(head)
+		var head := MeshInstance3D.new()
+		var head_mesh := BoxMesh.new()
+		head_mesh.size = Vector3(1.2, 1.1, 1.2)
+		head_mesh.material = _mat
+		head.mesh = head_mesh
+		head.position = Vector3(0, 4.2, 0)
+		add_child(head)
 
 	var col := CollisionShape3D.new()
 	var shape := BoxShape3D.new()

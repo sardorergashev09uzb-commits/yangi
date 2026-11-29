@@ -70,16 +70,21 @@ func _build_visuals() -> void:
 	horn_mat.albedo_color = Color(0.85, 0.25, 0.05)
 	horn_mat.metallic = 0.9
 
-	# 1. Ulkan ajdaho gavdasi (Torso)
-	var torso := MeshInstance3D.new()
-	var cap := CapsuleMesh.new()
-	cap.radius = 1.4
-	cap.height = 6.2
-	torso.mesh = cap
-	torso.material_override = dragon_mat
-	torso.rotation_degrees.x = 75.0
-	torso.position.y = 2.2
-	add_child(torso)
+	# 1. Ulkan ajdaho gavdasi (3D GLB model)
+	var dragon_glb := ModelLoader.instantiate_model("enemies/boss_dragon")
+	if dragon_glb != null:
+		dragon_glb.name = "BossDragonGLB"
+		add_child(dragon_glb)
+	else:
+		var torso := MeshInstance3D.new()
+		var cap := CapsuleMesh.new()
+		cap.radius = 1.4
+		cap.height = 6.2
+		torso.mesh = cap
+		torso.material_override = dragon_mat
+		torso.rotation_degrees.x = 75.0
+		torso.position.y = 2.2
+		add_child(torso)
 
 	var col := CollisionShape3D.new()
 	var shape := CapsuleShape3D.new()

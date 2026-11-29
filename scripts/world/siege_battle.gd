@@ -37,6 +37,14 @@ func start_siege() -> void:
 	# 2. Qal'a qo'riqchilari to'lqinini chiqarish
 	_spawn_fortress_garrison()
 
+	# 3. 3D Qamal Katapultalari (.glb)
+	for side in [-1.0, 1.0]:
+		var cat_glb := ModelLoader.instantiate_model("world/siege_catapult")
+		if cat_glb != null:
+			cat_glb.position = global_position + Vector3(side * 9.0, 0.0, -14.0)
+			cat_glb.rotation_degrees.y = 180.0
+			add_child(cat_glb)
+
 	Audio.play_boss_slam()
 	FX.shockwave_ring(global_position + Vector3.UP * 0.2, 12.0, Color(1.0, 0.4, 0.1), 0.6)
 

@@ -28,57 +28,66 @@ func _ready() -> void:
 
 
 func _build_visuals() -> void:
-	# Yog'och va qoramtir po'lat materiallari
-	var wood_mat := StandardMaterial3D.new()
-	wood_mat.albedo_color = Color(0.38, 0.22, 0.12) # Qadimiy yong'oq yog'ochi
-	wood_mat.roughness = 0.75
-
-	var metal_mat := StandardMaterial3D.new()
-	metal_mat.albedo_color = Color(0.78, 0.65, 0.22) # Oltin/jez hoshiyalar
-	metal_mat.metallic = 0.85
-	metal_mat.roughness = 0.3
-
-	# 1. Sandiq asosi (Pastki quti)
-	var base_box := BoxMesh.new()
-	base_box.size = Vector3(1.2, 0.65, 0.8)
-	base_box.material = wood_mat
-
-	_base_mesh = MeshInstance3D.new()
-	_base_mesh.mesh = base_box
-	_base_mesh.position.y = 0.325
-	add_child(_base_mesh)
-
-	# Asos burchaklari / Jez qulf
-	var lock_mesh := MeshInstance3D.new()
-	var lock_box := BoxMesh.new()
-	lock_box.size = Vector3(0.18, 0.2, 0.08)
-	lock_box.material = metal_mat
-	lock_mesh.mesh = lock_box
-	lock_mesh.position = Vector3(0, 0.38, 0.42)
-	add_child(lock_mesh)
-
-	# 2. Ochiluvchi Qopqoq (Lid Pivot - orqa yuqori burchakka o'rnatilgan)
 	_lid_pivot = Node3D.new()
-	_lid_pivot.position = Vector3(0.0, 0.65, -0.4)
+	_lid_pivot.position = Vector3(0.0, 0.56, -0.38)
 	add_child(_lid_pivot)
 
-	var lid_box := BoxMesh.new()
-	lid_box.size = Vector3(1.22, 0.22, 0.82)
-	lid_box.material = wood_mat
+	var chest_glb := ModelLoader.instantiate_model("world/treasure_chest")
+	if chest_glb != null:
+		chest_glb.name = "TreasureChestGLB"
+		chest_glb.scale = Vector3(1.22, 1.22, 1.22)
+		chest_glb.rotation_degrees.y = 180.0
+		add_child(chest_glb)
+		_base_mesh = ModelLoader.find_first_mesh(chest_glb)
+		var lid_node := chest_glb.find_child("Lid", true, false) as Node3D
+		if lid_node != null:
+			lid_node.reparent(_lid_pivot, true)
+			if lid_node is MeshInstance3D:
+				_lid_mesh = lid_node as MeshInstance3D
+	else:
+		var wood_mat := StandardMaterial3D.new()
+		wood_mat.albedo_color = Color(0.38, 0.22, 0.12)
+		wood_mat.roughness = 0.75
 
-	_lid_mesh = MeshInstance3D.new()
-	_lid_mesh.mesh = lid_box
-	_lid_mesh.position = Vector3(0.0, 0.11, 0.41)
-	_lid_pivot.add_child(_lid_mesh)
+		var metal_mat := StandardMaterial3D.new()
+		metal_mat.albedo_color = Color(0.78, 0.65, 0.22)
+		metal_mat.metallic = 0.85
+		metal_mat.roughness = 0.3
 
-	# Qopqoq jez hoshiyasi
-	var strip := MeshInstance3D.new()
-	var strip_box := BoxMesh.new()
-	strip_box.size = Vector3(1.24, 0.06, 0.84)
-	strip_box.material = metal_mat
-	strip.mesh = strip_box
-	strip.position = Vector3(0.0, 0.03, 0.41)
-	_lid_pivot.add_child(strip)
+		var base_box := BoxMesh.new()
+		base_box.size = Vector3(1.2, 0.65, 0.8)
+		base_box.material = wood_mat
+
+		_base_mesh = MeshInstance3D.new()
+		_base_mesh.mesh = base_box
+		_base_mesh.position.y = 0.325
+		add_child(_base_mesh)
+
+		var lock_mesh := MeshInstance3D.new()
+		var lock_box := BoxMesh.new()
+		lock_box.size = Vector3(0.18, 0.2, 0.08)
+		lock_box.material = metal_mat
+		lock_mesh.mesh = lock_box
+		lock_mesh.position = Vector3(0, 0.38, 0.42)
+		add_child(lock_mesh)
+
+		_lid_pivot.position = Vector3(0.0, 0.65, -0.4)
+		var lid_box := BoxMesh.new()
+		lid_box.size = Vector3(1.22, 0.22, 0.82)
+		lid_box.material = wood_mat
+
+		_lid_mesh = MeshInstance3D.new()
+		_lid_mesh.mesh = lid_box
+		_lid_mesh.position = Vector3(0.0, 0.11, 0.41)
+		_lid_pivot.add_child(_lid_mesh)
+
+		var strip := MeshInstance3D.new()
+		var strip_box := BoxMesh.new()
+		strip_box.size = Vector3(1.24, 0.06, 0.84)
+		strip_box.material = metal_mat
+		strip.mesh = strip_box
+		strip.position = Vector3(0.0, 0.03, 0.41)
+		_lid_pivot.add_child(strip)
 
 	# 3. Kolliziya shakli
 	var col := CollisionShape3D.new()

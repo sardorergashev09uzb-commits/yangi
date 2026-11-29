@@ -61,17 +61,6 @@ func _build_visuals() -> void:
 	var bone_mat := StandardMaterial3D.new()
 	bone_mat.albedo_color = Color(0.85, 0.82, 0.75)
 
-	# 1. Shomon tanasi va joma (Robe Body)
-	var body_mesh := MeshInstance3D.new()
-	var cyl := CylinderMesh.new()
-	cyl.top_radius = 0.4
-	cyl.bottom_radius = 0.65
-	cyl.height = 2.4
-	body_mesh.mesh = cyl
-	body_mesh.material_override = robe_mat
-	body_mesh.position.y = 1.2
-	add_child(body_mesh)
-
 	var col := CollisionShape3D.new()
 	var shape := CapsuleShape3D.new()
 	shape.radius = 0.55
@@ -80,40 +69,55 @@ func _build_visuals() -> void:
 	col.position.y = 1.2
 	add_child(col)
 
-	# 2. Bo'ri bosh chanog'i (Wolf Skull Mask)
-	var mask := MeshInstance3D.new()
-	var mbox := BoxMesh.new()
-	mbox.size = Vector3(0.5, 0.45, 0.7)
-	mask.mesh = mbox
-	mask.material_override = bone_mat
-	mask.position = Vector3(0, 2.3, -0.2)
-	add_child(mask)
+	var shaman_glb := ModelLoader.instantiate_model("enemies/boss_shaman")
+	if shaman_glb != null:
+		shaman_glb.name = "BossShamanGLB"
+		shaman_glb.scale = Vector3(1.15, 1.15, 1.15)
+		add_child(shaman_glb)
+		if is_clone:
+			ModelLoader.apply_tint(shaman_glb, Color(0.45, 0.22, 0.65, 0.65), "Robe")
+	else:
+		var body_mesh := MeshInstance3D.new()
+		var cyl := CylinderMesh.new()
+		cyl.top_radius = 0.4
+		cyl.bottom_radius = 0.65
+		cyl.height = 2.4
+		body_mesh.mesh = cyl
+		body_mesh.material_override = robe_mat
+		body_mesh.position.y = 1.2
+		add_child(body_mesh)
 
-	# Ko'zlar (Glowing violet eyes)
-	var eye_mat := StandardMaterial3D.new()
-	eye_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	eye_mat.albedo_color = Color(0.75, 0.2, 1.0)
-	for side in [-1.0, 1.0]:
-		var eye := MeshInstance3D.new()
-		var esph := SphereMesh.new()
-		esph.radius = 0.06
-		esph.height = 0.12
-		eye.mesh = esph
-		eye.material_override = eye_mat
-		eye.position = Vector3(side * 0.15, 2.35, -0.55)
-		add_child(eye)
+		var mask := MeshInstance3D.new()
+		var mbox := BoxMesh.new()
+		mbox.size = Vector3(0.5, 0.45, 0.7)
+		mask.mesh = mbox
+		mask.material_override = bone_mat
+		mask.position = Vector3(0, 2.3, -0.2)
+		add_child(mask)
 
-	# 3. Sehrli Shomon Asosi (Bone Staff with Glowing Orb)
-	var staff := MeshInstance3D.new()
-	var scyl := CylinderMesh.new()
-	scyl.top_radius = 0.04
-	scyl.bottom_radius = 0.05
-	scyl.height = 2.6
-	staff.mesh = scyl
-	staff.material_override = bone_mat
-	staff.position = Vector3(0.65, 1.3, -0.3)
-	staff.rotation_degrees.z = -10.0
-	add_child(staff)
+		var eye_mat := StandardMaterial3D.new()
+		eye_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		eye_mat.albedo_color = Color(0.75, 0.2, 1.0)
+		for side in [-1.0, 1.0]:
+			var eye := MeshInstance3D.new()
+			var esph := SphereMesh.new()
+			esph.radius = 0.06
+			esph.height = 0.12
+			eye.mesh = esph
+			eye.material_override = eye_mat
+			eye.position = Vector3(side * 0.15, 2.35, -0.55)
+			add_child(eye)
+
+		var staff := MeshInstance3D.new()
+		var scyl := CylinderMesh.new()
+		scyl.top_radius = 0.04
+		scyl.bottom_radius = 0.05
+		scyl.height = 2.6
+		staff.mesh = scyl
+		staff.material_override = bone_mat
+		staff.position = Vector3(0.65, 1.3, -0.3)
+		staff.rotation_degrees.z = -10.0
+		add_child(staff)
 
 	_staff_orb = MeshInstance3D.new()
 	var osph := SphereMesh.new()

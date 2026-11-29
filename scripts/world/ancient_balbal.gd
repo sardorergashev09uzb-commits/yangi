@@ -36,65 +36,72 @@ func _sync_communed_state() -> void:
 
 
 func _build_monolith() -> void:
-	# 1. Asosiy tosh ustun (Weathered Stone Pillar)
-	var pillar := CylinderMesh.new()
-	pillar.top_radius = 0.45
-	pillar.bottom_radius = 0.58
-	pillar.height = 3.6
-	var stone_mat := StandardMaterial3D.new()
-	stone_mat.albedo_color = Color(0.48, 0.45, 0.40)
-	stone_mat.roughness = 0.92
-	pillar.material = stone_mat
-
-	_pillar_mesh = MeshInstance3D.new()
-	_pillar_mesh.mesh = pillar
-	_pillar_mesh.position.y = 1.8
-	add_child(_pillar_mesh)
-
-	# 2. Ajdodlar qiyofasi (Carved Warrior Face & Helmet)
-	var brow := MeshInstance3D.new()
-	var brow_box := BoxMesh.new()
-	brow_box.size = Vector3(0.55, 0.18, 0.2)
-	brow.mesh = brow_box
-	brow.position = Vector3(0, 2.75, 0.4)
-	add_child(brow)
-
-	var nose := MeshInstance3D.new()
-	var nose_box := BoxMesh.new()
-	nose_box.size = Vector3(0.14, 0.35, 0.22)
-	nose.mesh = nose_box
-	nose.position = Vector3(0, 2.5, 0.42)
-	add_child(nose)
-
-	var moustache := MeshInstance3D.new()
-	var moust_box := BoxMesh.new()
-	moust_box.size = Vector3(0.65, 0.12, 0.16)
-	moustache.mesh = moust_box
-	moustache.position = Vector3(0, 2.25, 0.42)
-	add_child(moustache)
-
-	# 3. Sehrli Runik Belgilar (Glowing Turkic Runes)
 	_rune_material = StandardMaterial3D.new()
 	_rune_material.albedo_color = Color(0.2, 0.8, 1.0)
 	_rune_material.emission_enabled = true
 	_rune_material.emission = Color(0.25, 0.75, 1.0)
 	_rune_material.emission_energy_multiplier = 1.8
 
-	var rune_plate := MeshInstance3D.new()
-	var r_plane := BoxMesh.new()
-	r_plane.size = Vector3(0.35, 0.7, 0.05)
-	r_plane.material = _rune_material
-	rune_plate.mesh = r_plane
-	rune_plate.position = Vector3(0, 1.6, 0.48)
-	add_child(rune_plate)
+	var balbal_glb := ModelLoader.instantiate_model("world/ancient_balbal")
+	if balbal_glb != null:
+		balbal_glb.name = "AncientBalbalGLB"
+		balbal_glb.scale = Vector3(1.25, 1.25, 1.25)
+		balbal_glb.rotation_degrees.y = 180.0
+		add_child(balbal_glb)
+		_pillar_mesh = ModelLoader.find_first_mesh(balbal_glb)
+		var runes_node := balbal_glb.find_child("Runes", true, false)
+		if runes_node is MeshInstance3D:
+			(runes_node as MeshInstance3D).material_override = _rune_material
+	else:
+		var pillar := CylinderMesh.new()
+		pillar.top_radius = 0.45
+		pillar.bottom_radius = 0.58
+		pillar.height = 3.6
+		var stone_mat := StandardMaterial3D.new()
+		stone_mat.albedo_color = Color(0.48, 0.45, 0.40)
+		stone_mat.roughness = 0.92
+		pillar.material = stone_mat
 
-	# 4. Poydevordagi Muqaddas Guldon / Altar (Stone Base & Altar)
-	var altar_box := BoxMesh.new()
-	altar_box.size = Vector3(1.4, 0.4, 1.4)
-	var altar := MeshInstance3D.new()
-	altar.mesh = altar_box
-	altar.position.y = 0.2
-	add_child(altar)
+		_pillar_mesh = MeshInstance3D.new()
+		_pillar_mesh.mesh = pillar
+		_pillar_mesh.position.y = 1.8
+		add_child(_pillar_mesh)
+
+		var brow := MeshInstance3D.new()
+		var brow_box := BoxMesh.new()
+		brow_box.size = Vector3(0.55, 0.18, 0.2)
+		brow.mesh = brow_box
+		brow.position = Vector3(0, 2.75, 0.4)
+		add_child(brow)
+
+		var nose := MeshInstance3D.new()
+		var nose_box := BoxMesh.new()
+		nose_box.size = Vector3(0.14, 0.35, 0.22)
+		nose.mesh = nose_box
+		nose.position = Vector3(0, 2.5, 0.42)
+		add_child(nose)
+
+		var moustache := MeshInstance3D.new()
+		var moust_box := BoxMesh.new()
+		moust_box.size = Vector3(0.65, 0.12, 0.16)
+		moustache.mesh = moust_box
+		moustache.position = Vector3(0, 2.25, 0.42)
+		add_child(moustache)
+
+		var rune_plate := MeshInstance3D.new()
+		var r_plane := BoxMesh.new()
+		r_plane.size = Vector3(0.35, 0.7, 0.05)
+		r_plane.material = _rune_material
+		rune_plate.mesh = r_plane
+		rune_plate.position = Vector3(0, 1.6, 0.48)
+		add_child(rune_plate)
+
+		var altar_box := BoxMesh.new()
+		altar_box.size = Vector3(1.4, 0.4, 1.4)
+		var altar := MeshInstance3D.new()
+		altar.mesh = altar_box
+		altar.position.y = 0.2
+		add_child(altar)
 
 	# 5. Moviy / Oltin Nur (Mystic Rune Light)
 	_rune_light = OmniLight3D.new()

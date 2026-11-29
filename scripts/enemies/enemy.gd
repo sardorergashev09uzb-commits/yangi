@@ -84,14 +84,26 @@ func _build_visuals() -> void:
 	_mat.emission_enabled = true
 	_mat.emission = Color(1.0, 0.45, 0.1)
 	_mat.emission_energy_multiplier = 0.0
-	var capsule := CapsuleMesh.new()
-	capsule.radius = 0.38
-	capsule.height = 1.8
-	capsule.material = _mat
-	_body = MeshInstance3D.new()
-	_body.mesh = capsule
-	_body.position.y = 0.9
-	add_child(_body)
+
+	var enemy_glb := ModelLoader.instantiate_model("enemies/kalmyk_warrior")
+	if enemy_glb != null:
+		enemy_glb.name = "KalmykWarriorGLB"
+		add_child(enemy_glb)
+		var torso := enemy_glb.find_child("Torso", true, false) as MeshInstance3D
+		if torso != null:
+			torso.material_override = _mat
+			_body = torso
+		else:
+			_body = ModelLoader.find_first_mesh(enemy_glb)
+	else:
+		var capsule := CapsuleMesh.new()
+		capsule.radius = 0.38
+		capsule.height = 1.8
+		capsule.material = _mat
+		_body = MeshInstance3D.new()
+		_body.mesh = capsule
+		_body.position.y = 0.9
+		add_child(_body)
 
 	var col := CollisionShape3D.new()
 	var shape := CapsuleShape3D.new()
@@ -104,16 +116,21 @@ func _build_visuals() -> void:
 	_weapon = Node3D.new()
 	_weapon.position = Vector3(0.45, 1.1, -0.2)
 	add_child(_weapon)
-	var blade := MeshInstance3D.new()
-	var blade_mesh := BoxMesh.new()
-	var length: float = _stats.weapon_len
-	blade_mesh.size = Vector3(0.07, 0.07, length)
-	var blade_mat := StandardMaterial3D.new()
-	blade_mat.albedo_color = Color(0.25, 0.22, 0.2)
-	blade_mesh.material = blade_mat
-	blade.mesh = blade_mesh
-	blade.position.z = -length * 0.5
-	_weapon.add_child(blade)
+	var sword_glb := ModelLoader.instantiate_model("hero/alpomish_sword")
+	if sword_glb != null:
+		sword_glb.scale = Vector3(0.9, 0.9, _stats.weapon_len / 1.2)
+		_weapon.add_child(sword_glb)
+	else:
+		var blade := MeshInstance3D.new()
+		var blade_mesh := BoxMesh.new()
+		var length: float = _stats.weapon_len
+		blade_mesh.size = Vector3(0.07, 0.07, length)
+		var blade_mat := StandardMaterial3D.new()
+		blade_mat.albedo_color = Color(0.25, 0.22, 0.2)
+		blade_mesh.material = blade_mat
+		blade.mesh = blade_mesh
+		blade.position.z = -length * 0.5
+		_weapon.add_child(blade)
 
 	_label = Label3D.new()
 	_label.position.y = 2.4

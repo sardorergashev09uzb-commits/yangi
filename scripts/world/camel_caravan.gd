@@ -103,6 +103,15 @@ func _build_guard_mesh(parent: Node3D) -> void:
 
 
 func _build_camel_mesh(parent: Node3D, skin_col: Color, saddle_col: Color) -> void:
+	var camel_glb := ModelLoader.instantiate_model("creatures/camel")
+	if camel_glb != null:
+		camel_glb.name = "CamelGLB"
+		camel_glb.rotation_degrees.y = 180.0
+		camel_glb.scale = Vector3(1.15, 1.15, 1.15)
+		parent.add_child(camel_glb)
+		ModelLoader.apply_tint(camel_glb, saddle_col, "Cargo")
+		return
+
 	var c_mat := StandardMaterial3D.new()
 	c_mat.albedo_color = skin_col
 	c_mat.roughness = 0.85

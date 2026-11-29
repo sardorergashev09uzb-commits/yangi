@@ -22,74 +22,71 @@ func _ready() -> void:
 
 
 func _build_visuals() -> void:
-	var body_mi := MeshInstance3D.new()
-	var cyl := CylinderMesh.new()
-	cyl.top_radius = 0.35
-	cyl.bottom_radius = 0.45
-	cyl.height = 1.6
-	var bmat := StandardMaterial3D.new()
-
-	if character_type == CharacterType.QULTOY:
-		# Qultoy to'ni (Yashil-ko'k to'n)
-		bmat.albedo_color = Color(0.2, 0.38, 0.3)
-	elif character_type == CharacterType.BARCHIN:
-		# Barchinoy atlas ko'ylagi (Zarbof to'q qizil)
-		bmat.albedo_color = Color(0.8, 0.15, 0.35)
+	var robe_color := Color(0.2, 0.38, 0.3)
+	if character_type == CharacterType.BARCHIN:
+		robe_color = Color(0.8, 0.15, 0.35)
 	elif character_type == CharacterType.KARAJON:
-		# Karajon Alp sovuti (Qora po'lat va oltin kamar)
-		bmat.albedo_color = Color(0.18, 0.18, 0.22)
-		bmat.metallic = 0.8
+		robe_color = Color(0.18, 0.18, 0.22)
 	elif character_type == CharacterType.BLACKSMITH:
-		# Usta Temirchi (Qoramtir charm fartuk va temir belbog')
-		bmat.albedo_color = Color(0.28, 0.18, 0.12)
-		bmat.roughness = 0.85
+		robe_color = Color(0.28, 0.18, 0.12)
 	elif character_type == CharacterType.MERCHANT:
-		# Karvonboshi Savdogar (Momiq moviy-zarbof to'n)
-		bmat.albedo_color = Color(0.12, 0.42, 0.48)
-		bmat.roughness = 0.6
+		robe_color = Color(0.12, 0.42, 0.48)
 
-	cyl.material = bmat
-	body_mi.mesh = cyl
-	body_mi.position.y = 0.8
-	add_child(body_mi)
+	var npc_glb := ModelLoader.instantiate_model("npcs/npc_villager")
+	if npc_glb != null:
+		npc_glb.name = "NPCVillagerGLB"
+		npc_glb.rotation_degrees.y = 180.0
+		add_child(npc_glb)
+		ModelLoader.apply_tint(npc_glb, robe_color, "Robe")
+	else:
+		var body_mi := MeshInstance3D.new()
+		var cyl := CylinderMesh.new()
+		cyl.top_radius = 0.35
+		cyl.bottom_radius = 0.45
+		cyl.height = 1.6
+		var bmat := StandardMaterial3D.new()
+		bmat.albedo_color = robe_color
+		if character_type == CharacterType.KARAJON:
+			bmat.metallic = 0.8
+		cyl.material = bmat
+		body_mi.mesh = cyl
+		body_mi.position.y = 0.8
+		add_child(body_mi)
 
-	# Bosh va salla/bosh kiyim
-	var head := MeshInstance3D.new()
-	var sph := SphereMesh.new()
-	sph.radius = 0.22
-	sph.height = 0.44
-	var hmat := StandardMaterial3D.new()
-	hmat.albedo_color = Color(0.85, 0.72, 0.6)
-	head.mesh = sph
-	head.material_override = hmat
-	head.position.y = 1.75
-	add_child(head)
+		var head := MeshInstance3D.new()
+		var sph := SphereMesh.new()
+		sph.radius = 0.22
+		sph.height = 0.44
+		var hmat := StandardMaterial3D.new()
+		hmat.albedo_color = Color(0.85, 0.72, 0.6)
+		head.mesh = sph
+		head.material_override = hmat
+		head.position.y = 1.75
+		add_child(head)
 
-	# Qultoyning oq sallasi va soqoli
-	if character_type == CharacterType.QULTOY:
-		var turban := MeshInstance3D.new()
-		var tcyl := CylinderMesh.new()
-		tcyl.top_radius = 0.28
-		tcyl.bottom_radius = 0.26
-		tcyl.height = 0.22
-		var tmat := StandardMaterial3D.new()
-		tmat.albedo_color = Color(0.95, 0.95, 0.9)
-		turban.mesh = tcyl
-		turban.material_override = tmat
-		turban.position.y = 1.95
-		add_child(turban)
+		if character_type == CharacterType.QULTOY:
+			var turban := MeshInstance3D.new()
+			var tcyl := CylinderMesh.new()
+			tcyl.top_radius = 0.28
+			tcyl.bottom_radius = 0.26
+			tcyl.height = 0.22
+			var tmat := StandardMaterial3D.new()
+			tmat.albedo_color = Color(0.95, 0.95, 0.9)
+			turban.mesh = tcyl
+			turban.material_override = tmat
+			turban.position.y = 1.95
+			add_child(turban)
 
-		# Oq soqol
-		var beard := MeshInstance3D.new()
-		var bcyl := CylinderMesh.new()
-		bcyl.top_radius = 0.15
-		bcyl.bottom_radius = 0.05
-		bcyl.height = 0.35
-		beard.mesh = bcyl
-		beard.material_override = tmat
-		beard.position = Vector3(0, 1.55, 0.18)
-		beard.rotation_degrees.x = 25.0
-		add_child(beard)
+			var beard := MeshInstance3D.new()
+			var bcyl := CylinderMesh.new()
+			bcyl.top_radius = 0.15
+			bcyl.bottom_radius = 0.05
+			bcyl.height = 0.35
+			beard.mesh = bcyl
+			beard.material_override = tmat
+			beard.position = Vector3(0, 1.55, 0.18)
+			beard.rotation_degrees.x = 25.0
+			add_child(beard)
 
 	# Kolliziya
 	var col := CollisionShape3D.new()

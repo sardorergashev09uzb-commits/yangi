@@ -50,89 +50,95 @@ func _build_visuals() -> void:
 	_body_mesh = Node3D.new()
 	add_child(_body_mesh)
 
-	var horse_mat := StandardMaterial3D.new()
-	horse_mat.albedo_color = Color(0.48, 0.24, 0.12) # To'riq / to'q jigar
-	horse_mat.roughness = 0.7
-
-	var dark_mat := StandardMaterial3D.new()
-	dark_mat.albedo_color = Color(0.12, 0.1, 0.08) # Yol va oyoq uchlari
-
-	var saddle_mat := StandardMaterial3D.new()
-	saddle_mat.albedo_color = Color(0.7, 0.15, 0.15) # Qizil baxmal egar
-
-	# 1. Tana (Torso)
-	var torso := MeshInstance3D.new()
-	var box := BoxMesh.new()
-	box.size = Vector3(0.9, 0.9, 2.2)
-	torso.mesh = box
-	torso.material_override = horse_mat
-	torso.position = Vector3(0, 1.4, 0)
-	_body_mesh.add_child(torso)
-
-	# 2. Bo'yin va Bosh
-	var neck := MeshInstance3D.new()
-	var neck_box := BoxMesh.new()
-	neck_box.size = Vector3(0.45, 0.9, 0.6)
-	neck.mesh = neck_box
-	neck.material_override = horse_mat
-	neck.position = Vector3(0, 2.0, -1.0)
-	neck.rotation_degrees.x = -25.0
-	_body_mesh.add_child(neck)
-
-	var head := MeshInstance3D.new()
-	var head_box := BoxMesh.new()
-	head_box.size = Vector3(0.4, 0.45, 0.8)
-	head.mesh = head_box
-	head.material_override = horse_mat
-	head.position = Vector3(0, 2.3, -1.4)
-	_body_mesh.add_child(head)
-
-	# 3. Egar (Saddle)
 	_saddle = Node3D.new()
-	_saddle.position = Vector3(0, 1.95, -0.1)
+	_saddle.position = Vector3(0, 1.72, 0.0)
 	add_child(_saddle)
 
-	var saddle_mesh := MeshInstance3D.new()
-	var sbox := BoxMesh.new()
-	sbox.size = Vector3(0.7, 0.2, 0.7)
-	saddle_mesh.mesh = sbox
-	saddle_mesh.material_override = saddle_mat
-	_saddle.add_child(saddle_mesh)
+	var horse_glb := ModelLoader.instantiate_model("creatures/boychibor_horse")
+	if horse_glb != null:
+		horse_glb.name = "BoychiborGLB"
+		horse_glb.scale = Vector3(1.12, 1.12, 1.12)
+		_body_mesh.add_child(horse_glb)
+		for i in 4:
+			var leg_node := horse_glb.find_child("Leg_%d" % i, true, false) as Node3D
+			if leg_node != null:
+				_legs.append(leg_node)
+	else:
+		var horse_mat := StandardMaterial3D.new()
+		horse_mat.albedo_color = Color(0.48, 0.24, 0.12)
+		horse_mat.roughness = 0.7
 
-	# 4. Oyoqlar (4 ta ustun)
-	var leg_positions := [
-		Vector3(-0.35, 0.65, -0.7), # Old chap
-		Vector3(0.35, 0.65, -0.7),  # Old o'ng
-		Vector3(-0.35, 0.65, 0.7),  # Orqa chap
-		Vector3(0.35, 0.65, 0.7),   # Orqa o'ng
-	]
-	for pos in leg_positions:
-		var leg_pivot := Node3D.new()
-		leg_pivot.position = pos + Vector3(0, 0.5, 0)
-		_body_mesh.add_child(leg_pivot)
+		var dark_mat := StandardMaterial3D.new()
+		dark_mat.albedo_color = Color(0.12, 0.1, 0.08)
 
-		var leg_mi := MeshInstance3D.new()
-		var cyl := CylinderMesh.new()
-		cyl.top_radius = 0.12
-		cyl.bottom_radius = 0.09
-		cyl.height = 1.1
-		leg_mi.mesh = cyl
-		leg_mi.material_override = horse_mat
-		leg_mi.position.y = -0.5
-		leg_pivot.add_child(leg_mi)
-		_legs.append(leg_pivot)
+		var saddle_mat := StandardMaterial3D.new()
+		saddle_mat.albedo_color = Color(0.7, 0.15, 0.15)
 
-	# 5. Dum
-	var tail := MeshInstance3D.new()
-	var tail_cyl := CylinderMesh.new()
-	tail_cyl.top_radius = 0.08
-	tail_cyl.bottom_radius = 0.03
-	tail_cyl.height = 1.0
-	tail.mesh = tail_cyl
-	tail.material_override = dark_mat
-	tail.position = Vector3(0, 1.4, 1.2)
-	tail.rotation_degrees.x = 20.0
-	_body_mesh.add_child(tail)
+		var torso := MeshInstance3D.new()
+		var box := BoxMesh.new()
+		box.size = Vector3(0.9, 0.9, 2.2)
+		torso.mesh = box
+		torso.material_override = horse_mat
+		torso.position = Vector3(0, 1.4, 0)
+		_body_mesh.add_child(torso)
+
+		var neck := MeshInstance3D.new()
+		var neck_box := BoxMesh.new()
+		neck_box.size = Vector3(0.45, 0.9, 0.6)
+		neck.mesh = neck_box
+		neck.material_override = horse_mat
+		neck.position = Vector3(0, 2.0, -1.0)
+		neck.rotation_degrees.x = -25.0
+		_body_mesh.add_child(neck)
+
+		var head := MeshInstance3D.new()
+		var head_box := BoxMesh.new()
+		head_box.size = Vector3(0.4, 0.45, 0.8)
+		head.mesh = head_box
+		head.material_override = horse_mat
+		head.position = Vector3(0, 2.3, -1.4)
+		_body_mesh.add_child(head)
+
+		_saddle.position = Vector3(0, 1.95, -0.1)
+		var saddle_mesh := MeshInstance3D.new()
+		var sbox := BoxMesh.new()
+		sbox.size = Vector3(0.7, 0.2, 0.7)
+		saddle_mesh.mesh = sbox
+		saddle_mesh.material_override = saddle_mat
+		_saddle.add_child(saddle_mesh)
+
+		var leg_positions := [
+			Vector3(-0.35, 0.65, -0.7),
+			Vector3(0.35, 0.65, -0.7),
+			Vector3(-0.35, 0.65, 0.7),
+			Vector3(0.35, 0.65, 0.7),
+		]
+		for pos in leg_positions:
+			var leg_pivot := Node3D.new()
+			leg_pivot.position = pos + Vector3(0, 0.5, 0)
+			_body_mesh.add_child(leg_pivot)
+
+			var leg_mi := MeshInstance3D.new()
+			var cyl := CylinderMesh.new()
+			cyl.top_radius = 0.12
+			cyl.bottom_radius = 0.09
+			cyl.height = 1.1
+			leg_mi.mesh = cyl
+			leg_mi.material_override = horse_mat
+			leg_mi.position.y = -0.5
+			leg_pivot.add_child(leg_mi)
+			_legs.append(leg_pivot)
+
+		var tail := MeshInstance3D.new()
+		var tail_cyl := CylinderMesh.new()
+		tail_cyl.top_radius = 0.08
+		tail_cyl.bottom_radius = 0.03
+		tail_cyl.height = 1.0
+		tail.mesh = tail_cyl
+		tail.material_override = dark_mat
+		tail.position = Vector3(0, 1.4, 1.2)
+		tail.rotation_degrees.x = 20.0
+		_body_mesh.add_child(tail)
 
 	# Kolliziya
 	var col := CollisionShape3D.new()

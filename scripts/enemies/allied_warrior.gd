@@ -26,57 +26,71 @@ func _ready() -> void:
 
 
 func _build_visuals() -> void:
-	# Gavda (Ko'k choponli botir)
-	var body_mi := MeshInstance3D.new()
-	var cap := CapsuleMesh.new()
-	cap.radius = 0.4
-	cap.height = 1.7
-	var cmat := StandardMaterial3D.new()
-	cmat.albedo_color = Color(0.12, 0.35, 0.75) # Qo'ng'irot ko'k matosi
-	cmat.roughness = 0.8
-	cap.material = cmat
-	body_mi.mesh = cap
-	body_mi.position.y = 0.85
-	add_child(body_mi)
+	var ally_glb := ModelLoader.instantiate_model("enemies/allied_warrior")
+	if ally_glb != null:
+		ally_glb.name = "AlliedWarriorGLB"
+		add_child(ally_glb)
+		var sh_glb := ModelLoader.instantiate_model("hero/alpomish_shield")
+		if sh_glb != null:
+			sh_glb.position = Vector3(-0.42, 1.05, -0.05)
+			sh_glb.rotation_degrees.y = 80.0
+			sh_glb.scale = Vector3(0.85, 0.85, 0.85)
+			add_child(sh_glb)
+		var sw_glb := ModelLoader.instantiate_model("hero/alpomish_sword")
+		if sw_glb != null:
+			sw_glb.position = Vector3(0.45, 1.0, -0.15)
+			add_child(sw_glb)
+			_sword_mesh = ModelLoader.find_first_mesh(sw_glb)
+		else:
+			_sword_mesh = ModelLoader.find_first_mesh(ally_glb)
+	else:
+		var body_mi := MeshInstance3D.new()
+		var cap := CapsuleMesh.new()
+		cap.radius = 0.4
+		cap.height = 1.7
+		var cmat := StandardMaterial3D.new()
+		cmat.albedo_color = Color(0.12, 0.35, 0.75)
+		cmat.roughness = 0.8
+		cap.material = cmat
+		body_mi.mesh = cap
+		body_mi.position.y = 0.85
+		add_child(body_mi)
 
-	# Temir dubulg'a
-	var helmet := MeshInstance3D.new()
-	var sph := SphereMesh.new()
-	sph.radius = 0.3
-	sph.height = 0.5
-	var hmat := StandardMaterial3D.new()
-	hmat.albedo_color = Color(0.7, 0.72, 0.75)
-	hmat.metallic = 0.85
-	sph.material = hmat
-	helmet.mesh = sph
-	helmet.position.y = 1.65
-	add_child(helmet)
+		var helmet := MeshInstance3D.new()
+		var sph := SphereMesh.new()
+		sph.radius = 0.3
+		sph.height = 0.5
+		var hmat := StandardMaterial3D.new()
+		hmat.albedo_color = Color(0.7, 0.72, 0.75)
+		hmat.metallic = 0.85
+		sph.material = hmat
+		helmet.mesh = sph
+		helmet.position.y = 1.65
+		add_child(helmet)
 
-	# Qalqon (Chap qo'lda ko'k tamg'ali qalqon)
-	var shield := MeshInstance3D.new()
-	var scyl := CylinderMesh.new()
-	scyl.top_radius = 0.4
-	scyl.bottom_radius = 0.4
-	scyl.height = 0.08
-	var smat := StandardMaterial3D.new()
-	smat.albedo_color = Color(0.15, 0.4, 0.8)
-	scyl.material = smat
-	shield.mesh = scyl
-	shield.rotation_degrees.z = 90.0
-	shield.position = Vector3(-0.55, 0.95, 0.1)
-	add_child(shield)
+		var shield := MeshInstance3D.new()
+		var scyl := CylinderMesh.new()
+		scyl.top_radius = 0.4
+		scyl.bottom_radius = 0.4
+		scyl.height = 0.08
+		var smat := StandardMaterial3D.new()
+		smat.albedo_color = Color(0.15, 0.4, 0.8)
+		scyl.material = smat
+		shield.mesh = scyl
+		shield.rotation_degrees.z = 90.0
+		shield.position = Vector3(-0.55, 0.95, 0.1)
+		add_child(shield)
 
-	# Qilich (O'ng qo'lda po'lat qilich)
-	_sword_mesh = MeshInstance3D.new()
-	var sbox := BoxMesh.new()
-	sbox.size = Vector3(0.08, 0.9, 0.08)
-	var swmat := StandardMaterial3D.new()
-	swmat.albedo_color = Color(0.9, 0.92, 0.95)
-	swmat.metallic = 0.9
-	sbox.material = swmat
-	_sword_mesh.mesh = sbox
-	_sword_mesh.position = Vector3(0.55, 0.95, 0.2)
-	add_child(_sword_mesh)
+		_sword_mesh = MeshInstance3D.new()
+		var sbox := BoxMesh.new()
+		sbox.size = Vector3(0.08, 0.9, 0.08)
+		var swmat := StandardMaterial3D.new()
+		swmat.albedo_color = Color(0.9, 0.92, 0.95)
+		swmat.metallic = 0.9
+		sbox.material = swmat
+		_sword_mesh.mesh = sbox
+		_sword_mesh.position = Vector3(0.55, 0.95, 0.2)
+		add_child(_sword_mesh)
 
 	# Kolliziya
 	var col := CollisionShape3D.new()

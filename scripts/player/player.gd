@@ -438,6 +438,10 @@ func _build_bow_visuals() -> void:
 
 
 func _create_bow_mesh() -> Node3D:
+	var glb_bow := ModelLoader.instantiate_model("hero/alpomish_bow")
+	if glb_bow != null:
+		return glb_bow
+
 	var root := Node3D.new()
 	var wood_mat := StandardMaterial3D.new()
 	wood_mat.albedo_color = Color(0.42, 0.22, 0.1) # Qizg'ish-to'q eman yog'ochi
@@ -513,144 +517,189 @@ func _update_bow_visuals() -> void:
 # ---------------------------------------------------------------- Qahramon ko'rinishi va mahoratlari
 
 func _build_hero_visuals() -> void:
-	# 1. Dubulg'a (Turkiy jangchi konussimon po'lat dubulg'asi)
-	_helmet = Node3D.new()
-	_helmet.name = "AlpomishHelmet"
-	_helmet.position = Vector3(0, 1.80, 0)
-	model.add_child(_helmet)
+	# 0. Asosiy 3D qahramon modeli (.glb)
+	var hero_glb := ModelLoader.instantiate_model("hero/alpomish_hero")
+	if hero_glb != null:
+		hero_glb.name = "AlpomishHeroGLB"
+		model.add_child(hero_glb)
+		var placeholder_body := model.get_node_or_null("Body")
+		if placeholder_body:
+			placeholder_body.visible = false
+		var placeholder_nose := model.get_node_or_null("Nose")
+		if placeholder_nose:
+			placeholder_nose.visible = false
 
-	var steel_mat := StandardMaterial3D.new()
-	steel_mat.albedo_color = Color(0.24, 0.27, 0.32)
-	steel_mat.metallic = 0.9
-	steel_mat.roughness = 0.25
+		# Qilich 3D modeli (.glb)
+		var sword_glb := ModelLoader.instantiate_model("hero/alpomish_sword")
+		if sword_glb != null:
+			sword_glb.name = "AlpomishSwordGLB"
+			weapon.add_child(sword_glb)
+			var old_blade := weapon.get_node_or_null("Blade")
+			if old_blade:
+				old_blade.visible = false
 
-	var gold_trim_mat := StandardMaterial3D.new()
-	gold_trim_mat.albedo_color = Color(0.88, 0.72, 0.22)
-	gold_trim_mat.metallic = 0.92
-	gold_trim_mat.roughness = 0.3
+		# Testlar va dinamik animatsiyalar uchun pivotlarni bog'lash
+		_helmet = hero_glb.find_child("Helmet", true, false) as Node3D
+		if _helmet == null:
+			_helmet = Node3D.new()
+			_helmet.name = "AlpomishHelmet"
+			model.add_child(_helmet)
 
-	var plume_mat := StandardMaterial3D.new()
-	plume_mat.albedo_color = Color(0.85, 0.12, 0.18)
-	plume_mat.roughness = 0.8
+		_pauldrons = hero_glb.find_child("Pauldrons", true, false) as Node3D
+		if _pauldrons == null:
+			_pauldrons = Node3D.new()
+			_pauldrons.name = "AlpomishPauldrons"
+			model.add_child(_pauldrons)
 
-	# Konussimon gumbaz
-	var dome := MeshInstance3D.new()
-	var dome_cyl := CylinderMesh.new()
-	dome_cyl.top_radius = 0.02
-	dome_cyl.bottom_radius = 0.37
-	dome_cyl.height = 0.38
-	dome.mesh = dome_cyl
-	dome.material_override = steel_mat
-	dome.position = Vector3(0, 0.05, 0)
-	_helmet.add_child(dome)
+		_cape_pivot = Node3D.new()
+		_cape_pivot.name = "AlpomishCapePivot"
+		_cape_pivot.position = Vector3(0, 1.44, 0.20)
+		model.add_child(_cape_pivot)
+		var glb_cape := hero_glb.find_child("Cape", true, false) as Node3D
+		if glb_cape != null:
+			glb_cape.reparent(_cape_pivot, true)
 
-	# Peshona tilla halqasi
-	var ring := MeshInstance3D.new()
-	var torus := TorusMesh.new()
-	torus.inner_radius = 0.35
-	torus.outer_radius = 0.385
-	ring.mesh = torus
-	ring.material_override = gold_trim_mat
-	ring.position = Vector3(0, -0.12, 0)
-	_helmet.add_child(ring)
+		# Sayyor Qalqon (3D .glb)
+		_shield = Node3D.new()
+		_shield.name = "AlpomishShield"
+		_shield.position = Vector3(-0.44, 1.1, -0.05)
+		_shield.rotation_degrees.y = 80.0
+		model.add_child(_shield)
+		var shield_glb := ModelLoader.instantiate_model("hero/alpomish_shield")
+		if shield_glb != null:
+			_shield.add_child(shield_glb)
+	else:
+		# Fallback: protsedural qahramon ko'rinishi
+		_helmet = Node3D.new()
+		_helmet.name = "AlpomishHelmet"
+		_helmet.position = Vector3(0, 1.80, 0)
+		model.add_child(_helmet)
 
-	# Dubulg'a uchi nayzasi va qizil popuk (sarvigul/tug')
-	var spike := MeshInstance3D.new()
-	var scyl := CylinderMesh.new()
-	scyl.top_radius = 0.005
-	scyl.bottom_radius = 0.02
-	scyl.height = 0.18
-	spike.mesh = scyl
-	spike.material_override = gold_trim_mat
-	spike.position = Vector3(0, 0.28, 0)
-	_helmet.add_child(spike)
+		var steel_mat := StandardMaterial3D.new()
+		steel_mat.albedo_color = Color(0.24, 0.27, 0.32)
+		steel_mat.metallic = 0.9
+		steel_mat.roughness = 0.25
 
-	var plume := MeshInstance3D.new()
-	var pmesh := SphereMesh.new()
-	pmesh.radius = 0.08
-	pmesh.height = 0.24
-	plume.mesh = pmesh
-	plume.material_override = plume_mat
-	plume.position = Vector3(0, 0.36, -0.05)
-	_helmet.add_child(plume)
+		var gold_trim_mat := StandardMaterial3D.new()
+		gold_trim_mat.albedo_color = Color(0.88, 0.72, 0.22)
+		gold_trim_mat.metallic = 0.92
+		gold_trim_mat.roughness = 0.3
 
-	# Burunlik (Nose guard)
-	var nose_guard := MeshInstance3D.new()
-	var ng_box := BoxMesh.new()
-	ng_box.size = Vector3(0.04, 0.22, 0.08)
-	nose_guard.mesh = ng_box
-	nose_guard.material_override = steel_mat
-	nose_guard.position = Vector3(0, -0.12, -0.38)
-	_helmet.add_child(nose_guard)
+		var plume_mat := StandardMaterial3D.new()
+		plume_mat.albedo_color = Color(0.85, 0.12, 0.18)
+		plume_mat.roughness = 0.8
 
-	# 2. Yelkadoshlar (Pauldrons)
-	_pauldrons = Node3D.new()
-	_pauldrons.name = "AlpomishPauldrons"
-	model.add_child(_pauldrons)
+		var dome := MeshInstance3D.new()
+		var dome_cyl := CylinderMesh.new()
+		dome_cyl.top_radius = 0.02
+		dome_cyl.bottom_radius = 0.37
+		dome_cyl.height = 0.38
+		dome.mesh = dome_cyl
+		dome.material_override = steel_mat
+		dome.position = Vector3(0, 0.05, 0)
+		_helmet.add_child(dome)
 
-	for side in [-1.0, 1.0]:
-		var pauldron := MeshInstance3D.new()
-		var pbox := BoxMesh.new()
-		pbox.size = Vector3(0.24, 0.14, 0.36)
-		pauldron.mesh = pbox
-		pauldron.material_override = steel_mat
-		pauldron.position = Vector3(side * 0.44, 1.54, 0.0)
-		pauldron.rotation_degrees.z = side * 18.0
-		_pauldrons.add_child(pauldron)
+		var ring := MeshInstance3D.new()
+		var torus := TorusMesh.new()
+		torus.inner_radius = 0.35
+		torus.outer_radius = 0.385
+		ring.mesh = torus
+		ring.material_override = gold_trim_mat
+		ring.position = Vector3(0, -0.12, 0)
+		_helmet.add_child(ring)
 
-	# 3. Yopinchiq (Flowing Crimson Cape)
-	_cape_pivot = Node3D.new()
-	_cape_pivot.name = "AlpomishCapePivot"
-	_cape_pivot.position = Vector3(0, 1.48, 0.32)
-	model.add_child(_cape_pivot)
+		var spike := MeshInstance3D.new()
+		var scyl := CylinderMesh.new()
+		scyl.top_radius = 0.005
+		scyl.bottom_radius = 0.02
+		scyl.height = 0.18
+		spike.mesh = scyl
+		spike.material_override = gold_trim_mat
+		spike.position = Vector3(0, 0.28, 0)
+		_helmet.add_child(spike)
 
-	var cape_mesh_inst := MeshInstance3D.new()
-	var cbox := BoxMesh.new()
-	cbox.size = Vector3(0.74, 1.25, 0.03)
-	cape_mesh_inst.mesh = cbox
-	var cape_mat := StandardMaterial3D.new()
-	cape_mat.albedo_color = Color(0.72, 0.12, 0.18)
-	cape_mat.roughness = 0.85
-	cape_mesh_inst.material_override = cape_mat
-	cape_mesh_inst.position = Vector3(0, -0.6, 0)
-	_cape_pivot.add_child(cape_mesh_inst)
+		var plume := MeshInstance3D.new()
+		var pmesh := SphereMesh.new()
+		pmesh.radius = 0.08
+		pmesh.height = 0.24
+		plume.mesh = pmesh
+		plume.material_override = plume_mat
+		plume.position = Vector3(0, 0.36, -0.05)
+		_helmet.add_child(plume)
 
-	# 4. Sayyor Qalqon (Nomad Round Shield - Chap qo'lda)
-	_shield = Node3D.new()
-	_shield.name = "AlpomishShield"
-	_shield.position = Vector3(-0.44, 1.1, -0.05)
-	_shield.rotation_degrees.y = 80.0
-	model.add_child(_shield)
+		var nose_guard := MeshInstance3D.new()
+		var ng_box := BoxMesh.new()
+		ng_box.size = Vector3(0.04, 0.22, 0.08)
+		nose_guard.mesh = ng_box
+		nose_guard.material_override = steel_mat
+		nose_guard.position = Vector3(0, -0.12, -0.38)
+		_helmet.add_child(nose_guard)
 
-	var shield_body := MeshInstance3D.new()
-	var scyl_mesh := CylinderMesh.new()
-	scyl_mesh.top_radius = 0.36
-	scyl_mesh.bottom_radius = 0.36
-	scyl_mesh.height = 0.05
-	shield_body.mesh = scyl_mesh
-	var shield_mat := StandardMaterial3D.new()
-	shield_mat.albedo_color = Color(0.26, 0.18, 0.12)
-	shield_body.material_override = shield_mat
-	shield_body.rotation_degrees.x = 90.0
-	_shield.add_child(shield_body)
+		_pauldrons = Node3D.new()
+		_pauldrons.name = "AlpomishPauldrons"
+		model.add_child(_pauldrons)
 
-	var shield_rim := MeshInstance3D.new()
-	var s_torus := TorusMesh.new()
-	s_torus.inner_radius = 0.34
-	s_torus.outer_radius = 0.375
-	shield_rim.mesh = s_torus
-	shield_rim.material_override = gold_trim_mat
-	shield_rim.rotation_degrees.x = 90.0
-	_shield.add_child(shield_rim)
+		for side in [-1.0, 1.0]:
+			var pauldron := MeshInstance3D.new()
+			var pbox := BoxMesh.new()
+			pbox.size = Vector3(0.24, 0.14, 0.36)
+			pauldron.mesh = pbox
+			pauldron.material_override = steel_mat
+			pauldron.position = Vector3(side * 0.44, 1.54, 0.0)
+			pauldron.rotation_degrees.z = side * 18.0
+			_pauldrons.add_child(pauldron)
 
-	var umbo := MeshInstance3D.new()
-	var umbo_mesh := SphereMesh.new()
-	umbo_mesh.radius = 0.11
-	umbo_mesh.height = 0.12
-	umbo.mesh = umbo_mesh
-	umbo.material_override = gold_trim_mat
-	umbo.position = Vector3(0, 0, -0.04)
-	_shield.add_child(umbo)
+		_cape_pivot = Node3D.new()
+		_cape_pivot.name = "AlpomishCapePivot"
+		_cape_pivot.position = Vector3(0, 1.48, 0.32)
+		model.add_child(_cape_pivot)
+
+		var cape_mesh_inst := MeshInstance3D.new()
+		var cbox := BoxMesh.new()
+		cbox.size = Vector3(0.74, 1.25, 0.03)
+		cape_mesh_inst.mesh = cbox
+		var cape_mat := StandardMaterial3D.new()
+		cape_mat.albedo_color = Color(0.72, 0.12, 0.18)
+		cape_mat.roughness = 0.85
+		cape_mesh_inst.material_override = cape_mat
+		cape_mesh_inst.position = Vector3(0, -0.6, 0)
+		_cape_pivot.add_child(cape_mesh_inst)
+
+		_shield = Node3D.new()
+		_shield.name = "AlpomishShield"
+		_shield.position = Vector3(-0.44, 1.1, -0.05)
+		_shield.rotation_degrees.y = 80.0
+		model.add_child(_shield)
+
+		var shield_body := MeshInstance3D.new()
+		var scyl_mesh := CylinderMesh.new()
+		scyl_mesh.top_radius = 0.36
+		scyl_mesh.bottom_radius = 0.36
+		scyl_mesh.height = 0.05
+		shield_body.mesh = scyl_mesh
+		var shield_mat := StandardMaterial3D.new()
+		shield_mat.albedo_color = Color(0.26, 0.18, 0.12)
+		shield_body.material_override = shield_mat
+		shield_body.rotation_degrees.x = 90.0
+		_shield.add_child(shield_body)
+
+		var shield_rim := MeshInstance3D.new()
+		var s_torus := TorusMesh.new()
+		s_torus.inner_radius = 0.34
+		s_torus.outer_radius = 0.375
+		shield_rim.mesh = s_torus
+		shield_rim.material_override = gold_trim_mat
+		shield_rim.rotation_degrees.x = 90.0
+		_shield.add_child(shield_rim)
+
+		var umbo := MeshInstance3D.new()
+		var umbo_mesh := SphereMesh.new()
+		umbo_mesh.radius = 0.11
+		umbo_mesh.height = 0.12
+		umbo.mesh = umbo_mesh
+		umbo.material_override = gold_trim_mat
+		umbo.position = Vector3(0, 0, -0.04)
+		_shield.add_child(umbo)
 
 	# 5. Afsonaviy Simurg' Qanotlari (Parvoz vaqtida nurlanadi)
 	_simurgh_wings = Node3D.new()

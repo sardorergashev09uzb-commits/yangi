@@ -31,71 +31,74 @@ func _sync_rescued_state() -> void:
 
 
 func _build_visuals() -> void:
-	# 1. Jun tanasi (Fluffy Wool Body)
-	_body_mesh = MeshInstance3D.new()
-	var cap := CapsuleMesh.new()
-	cap.radius = 0.42
-	cap.height = 1.1
-	var wool_mat := StandardMaterial3D.new()
-	wool_mat.albedo_color = Color(0.94, 0.93, 0.88)
-	wool_mat.roughness = 0.95
-	cap.material = wool_mat
-	_body_mesh.mesh = cap
-	_body_mesh.rotation_degrees.x = 90.0
-	_body_mesh.position.y = 0.55
-	add_child(_body_mesh)
+	var sheep_glb := ModelLoader.instantiate_model("creatures/sheep")
+	if sheep_glb != null:
+		sheep_glb.name = "SheepGLB"
+		sheep_glb.rotation_degrees.y = 180.0
+		add_child(sheep_glb)
+		_body_mesh = sheep_glb.find_child("Wool", true, false) as MeshInstance3D
+		_head_mesh = sheep_glb.find_child("Head", true, false) as MeshInstance3D
+	else:
+		_body_mesh = MeshInstance3D.new()
+		var cap := CapsuleMesh.new()
+		cap.radius = 0.42
+		cap.height = 1.1
+		var wool_mat := StandardMaterial3D.new()
+		wool_mat.albedo_color = Color(0.94, 0.93, 0.88)
+		wool_mat.roughness = 0.95
+		cap.material = wool_mat
+		_body_mesh.mesh = cap
+		_body_mesh.rotation_degrees.x = 90.0
+		_body_mesh.position.y = 0.55
+		add_child(_body_mesh)
 
-	# 2. Bosh (Head)
-	_head_mesh = MeshInstance3D.new()
-	var head_sph := SphereMesh.new()
-	head_sph.radius = 0.22
-	head_sph.height = 0.4
-	var dark_mat := StandardMaterial3D.new()
-	dark_mat.albedo_color = Color(0.18, 0.14, 0.12) # Qo'ng'ir-qora bosh
-	dark_mat.roughness = 0.8
-	head_sph.material = dark_mat
-	_head_mesh.mesh = head_sph
-	_head_mesh.position = Vector3(0, 0.65, 0.55)
-	add_child(_head_mesh)
+		_head_mesh = MeshInstance3D.new()
+		var head_sph := SphereMesh.new()
+		head_sph.radius = 0.22
+		head_sph.height = 0.4
+		var dark_mat := StandardMaterial3D.new()
+		dark_mat.albedo_color = Color(0.18, 0.14, 0.12)
+		dark_mat.roughness = 0.8
+		head_sph.material = dark_mat
+		_head_mesh.mesh = head_sph
+		_head_mesh.position = Vector3(0, 0.65, 0.55)
+		add_child(_head_mesh)
 
-	# 3. Quloqlar (Floppy Ears)
-	for side in [-1.0, 1.0]:
-		var ear := MeshInstance3D.new()
-		var ear_box := BoxMesh.new()
-		ear_box.size = Vector3(0.08, 0.16, 0.08)
-		ear_box.material = dark_mat
-		ear.mesh = ear_box
-		ear.position = Vector3(side * 0.18, 0.68, 0.5)
-		ear.rotation_degrees.z = side * 40.0
-		add_child(ear)
+		for side in [-1.0, 1.0]:
+			var ear := MeshInstance3D.new()
+			var ear_box := BoxMesh.new()
+			ear_box.size = Vector3(0.08, 0.16, 0.08)
+			ear_box.material = dark_mat
+			ear.mesh = ear_box
+			ear.position = Vector3(side * 0.18, 0.68, 0.5)
+			ear.rotation_degrees.z = side * 40.0
+			add_child(ear)
 
-	# 4. To'rt oyoq (4 Stubby Legs)
-	var leg_coords := [
-		Vector3(-0.25, 0.25, 0.35),
-		Vector3(0.25, 0.25, 0.35),
-		Vector3(-0.25, 0.25, -0.35),
-		Vector3(0.25, 0.25, -0.35)
-	]
-	for lp in leg_coords:
-		var leg := MeshInstance3D.new()
-		var cyl := CylinderMesh.new()
-		cyl.top_radius = 0.08
-		cyl.bottom_radius = 0.07
-		cyl.height = 0.5
-		cyl.material = dark_mat
-		leg.mesh = cyl
-		leg.position = lp
-		add_child(leg)
+		var leg_coords := [
+			Vector3(-0.25, 0.25, 0.35),
+			Vector3(0.25, 0.25, 0.35),
+			Vector3(-0.25, 0.25, -0.35),
+			Vector3(0.25, 0.25, -0.35)
+		]
+		for lp in leg_coords:
+			var leg := MeshInstance3D.new()
+			var cyl := CylinderMesh.new()
+			cyl.top_radius = 0.08
+			cyl.bottom_radius = 0.07
+			cyl.height = 0.5
+			cyl.material = dark_mat
+			leg.mesh = cyl
+			leg.position = lp
+			add_child(leg)
 
-	# 5. Kichik dum (Small Tail)
-	var tail := MeshInstance3D.new()
-	var tail_sph := SphereMesh.new()
-	tail_sph.radius = 0.1
-	tail_sph.height = 0.16
-	tail_sph.material = wool_mat
-	tail.mesh = tail_sph
-	tail.position = Vector3(0, 0.6, -0.55)
-	add_child(tail)
+		var tail := MeshInstance3D.new()
+		var tail_sph := SphereMesh.new()
+		tail_sph.radius = 0.1
+		tail_sph.height = 0.16
+		tail_sph.material = wool_mat
+		tail.mesh = tail_sph
+		tail.position = Vector3(0, 0.6, -0.55)
+		add_child(tail)
 
 	# 6. To'qnashuv shakli (Collision Shape)
 	var col := CollisionShape3D.new()
