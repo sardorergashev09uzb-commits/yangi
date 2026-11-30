@@ -35,6 +35,7 @@ const BossShamanScript = preload("res://scripts/enemies/boss_shaman.gd")
 const BossColossusScript = preload("res://scripts/enemies/boss_colossus.gd")
 const SiegeBattleScript = preload("res://scripts/world/siege_battle.gd")
 const WorldMapScript = preload("res://scripts/ui/world_map.gd")
+const SkillTreeMenuScript = preload("res://scripts/ui/skill_tree_menu.gd")
 
 var _boss: CharacterBody3D
 var _dungeon_gate: StaticBody3D
@@ -97,6 +98,10 @@ func _ready() -> void:
 	# 11-Bosqich: Minimap, Interaktiv Dunyo Xaritasi [ M ] va Fast Travel
 	var world_map := WorldMapScript.new()
 	add_child(world_map)
+
+	# 12-Bosqich: 3 yo'nalishli Mahorat Daraxti [ K ]
+	var skill_tree := SkillTreeMenuScript.new()
+	add_child(skill_tree)
 
 	# Yagona yaxlit ulkan Boysun dashti zamini: PBR relyingli shader bilan qoplangan
 	_build_procedural_terrain()

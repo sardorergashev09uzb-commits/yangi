@@ -399,10 +399,25 @@ func _fire_bow(charge: float) -> void:
 		FX.sparks(spawn, ray_dir, Color(0.9, 0.9, 1.0), 12)
 
 	arrow.damage = base_dmg
-	arrow.velocity = (target - spawn).normalized() * lerpf(36.0, 66.0, charge)
+	var main_dir := (target - spawn).normalized()
+	var arrow_speed := lerpf(36.0, 66.0, charge)
+	arrow.velocity = main_dir * arrow_speed
 
 	get_tree().current_scene.add_child(arrow)
 	arrow.global_position = spawn
+
+	# 12-Bosqich: Uch O'qli Yomg'ir (Triple Volley)
+	if charge >= 0.85 and prog and prog.get("unlocked_skills") and prog.unlocked_skills.get("triple_volley", false):
+		for angle_deg in [-8.0, 8.0]:
+			var extra := Arrow.new()
+			extra.shooter = self
+			if is_mounted and mounted_horse and is_instance_valid(mounted_horse):
+				extra.extra_exclude = [mounted_horse.get_rid()]
+			extra.damage = base_dmg * 0.75
+			extra.velocity = main_dir.rotated(Vector3.UP, deg_to_rad(angle_deg)) * arrow_speed
+			get_tree().current_scene.add_child(extra)
+			extra.global_position = spawn
+
 	rig.shake(0.04)
 	FX.popup(spawn, 0.0, Color(1.0, 0.8, 0.3))
 
@@ -1206,34 +1221,62 @@ func heal_hp(amount: float) -> void:
 
 func _upgrade_sword_visuals() -> void:
 	if weapon:
-		for child in weapon.get_children():
-			if child is MeshInstance3D:
-				var m := StandardMaterial3D.new()
-				m.albedo_color = Color(0.9, 0.95, 1.0)
-				m.metallic = 0.95
-				m.roughness = 0.15
-				m.emission_enabled = true
-				m.emission = Color(0.4, 0.7, 1.0)
-				m.emission_energy_multiplier = 0.35
-				child.material_override = m
+		var gold_sword := ModelLoader.instantiate_model("hero/alpomish_sword_gold")
+		if gold_sword != null:
+			for child in weapon.get_children():
+				if child.name == "AlpomishSwordGLB" or child.name == "AlpomishSwordGoldGLB" or child.name == "Blade":
+					child.visible = false
+			gold_sword.name = "AlpomishSwordGoldGLB"
+			weapon.add_child(gold_sword)
+		else:
+			for child in weapon.get_children():
+				if child is MeshInstance3D:
+					var m := StandardMaterial3D.new()
+					m.albedo_color = Color(0.9, 0.95, 1.0)
+					m.metallic = 0.95
+					m.roughness = 0.15
+					m.emission_enabled = true
+					m.emission = Color(0.4, 0.7, 1.0)
+					m.emission_energy_multiplier = 0.35
+					child.material_override = m
 	FX.sparks(global_position + Vector3.UP * 1.2, Vector3.UP, Color(0.5, 0.85, 1.0), 16)
 
 
 func _upgrade_armor_visuals() -> void:
-	var armor_mesh := MeshInstance3D.new()
-	var cyl := CylinderMesh.new()
-	cyl.top_radius = 0.42
-	cyl.bottom_radius = 0.38
-	cyl.height = 0.75
-	var amat := StandardMaterial3D.new()
-	amat.albedo_color = Color(0.72, 0.75, 0.82)
-	amat.metallic = 0.92
-	amat.roughness = 0.25
-	armor_mesh.mesh = cyl
-	armor_mesh.material_override = amat
-	armor_mesh.position = Vector3(0, 1.15, 0)
-	model.add_child(armor_mesh)
+	if model.get_node_or_null("AlpomishCrownArmorGLB") == null:
+		var armor_glb := ModelLoader.instantiate_model("hero/alpomish_crown_armor")
+		if armor_glb != null:
+			armor_glb.name = "AlpomishCrownArmorGLB"
+			model.add_child(armor_glb)
+		else:
+			var armor_mesh := MeshInstance3D.new()
+			var cyl := CylinderMesh.new()
+			cyl.top_radius = 0.42
+			cyl.bottom_radius = 0.38
+			cyl.height = 0.75
+			var amat := StandardMaterial3D.new()
+			amat.albedo_color = Color(0.72, 0.75, 0.82)
+			amat.metallic = 0.92
+			amat.roughness = 0.25
+			armor_mesh.mesh = cyl
+			armor_mesh.material_override = amat
+			armor_mesh.position = Vector3(0, 1.15, 0)
+			model.add_child(armor_mesh)
 	FX.sparks(global_position + Vector3.UP * 1.0, Vector3.UP, Color(0.9, 0.8, 0.3), 16)
+
+
+func upgrade_shield_legend() -> void:
+	if _shield == null:
+		return
+	if _shield.get_node_or_null("AlpomishShieldLegendGLB") != null:
+		return
+	var leg_shield := ModelLoader.instantiate_model("hero/alpomish_shield_legend")
+	if leg_shield != null:
+		for child in _shield.get_children():
+			child.visible = false
+		leg_shield.name = "AlpomishShieldLegendGLB"
+		_shield.add_child(leg_shield)
+		FX.sparks(global_position + Vector3.UP * 1.1, Vector3.UP, Color(0.3, 0.85, 1.0), 16)
 
 
 func _try_mount_horse() -> void:

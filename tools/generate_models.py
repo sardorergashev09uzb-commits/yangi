@@ -28,6 +28,7 @@ from glb_builder import (
 )
 from texture_generator import get_texture
 from world_models import WORLD_MODELS
+from hero_gear_models import HERO_GEAR_MODELS
 
 
 # ---------------------------------------------------------------------------
@@ -964,7 +965,7 @@ MODELS = [
     ("world/ancient_balbal.glb",      build_ancient_balbal),
     ("world/treasure_chest.glb",      build_treasure_chest),
     ("world/siege_catapult.glb",      build_siege_catapult),
-] + WORLD_MODELS
+] + WORLD_MODELS + HERO_GEAR_MODELS
 
 
 def main():

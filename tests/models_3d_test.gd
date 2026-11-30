@@ -35,6 +35,9 @@ const EXPECTED_MODELS := [
 	"world/camp_banner",
 	"world/well_shrine",
 	"world/wooden_crate",
+	"hero/alpomish_sword_gold",
+	"hero/alpomish_shield_legend",
+	"hero/alpomish_crown_armor",
 ]
 
 const EXPECTED_ANIMS := {
