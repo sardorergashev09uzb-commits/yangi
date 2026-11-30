@@ -90,6 +90,12 @@ func collect_state() -> Dictionary:
 	var wmap = get_tree().get_first_node_in_group("world_map")
 	if wmap and wmap.has_method("get_save_data"):
 		data["discovered_regions"] = wmap.get_save_data()
+	data["ng_plus_level"] = GameSettings.ng_plus_level
+	if Achievements and Achievements.has_method("get_save_data"):
+		data["achievements"] = Achievements.get_save_data()
+	var earena = get_tree().get_first_node_in_group("endgame_arena")
+	if earena:
+		data["best_wave"] = int(earena.get("best_wave"))
 	return data
 
 
@@ -235,6 +241,15 @@ func apply_state(data: Dictionary) -> void:
 		var wmap = get_tree().get_first_node_in_group("world_map")
 		if wmap and wmap.has_method("load_save_data"):
 			wmap.load_save_data(data["discovered_regions"])
+
+	if data.has("ng_plus_level"):
+		GameSettings.ng_plus_level = int(data["ng_plus_level"])
+	if data.has("achievements") and Achievements and Achievements.has_method("load_save_data"):
+		Achievements.load_save_data(data["achievements"])
+	if data.has("best_wave"):
+		var earena = get_tree().get_first_node_in_group("endgame_arena")
+		if earena:
+			earena.set("best_wave", int(data["best_wave"]))
 
 
 ## Yengilgan dushmanlar dunyoda qayta paydo bo'lmasligi uchun

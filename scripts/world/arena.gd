@@ -39,6 +39,7 @@ const SkillTreeMenuScript = preload("res://scripts/ui/skill_tree_menu.gd")
 const WeatherSystemScript = preload("res://scripts/world/weather_system.gd")
 const BowTrialShrineScript = preload("res://scripts/world/bow_trial_shrine.gd")
 const BossUltontozScript = preload("res://scripts/enemies/boss_ultontoz.gd")
+const EndgameArenaScript = preload("res://scripts/world/endgame_arena.gd")
 
 var _boss: CharacterBody3D
 var _dungeon_gate: StaticBody3D
@@ -980,3 +981,9 @@ func _build_ultontoz_finale() -> void:
 	ultontoz.name = "BossUltontoz"
 	ultontoz.position = Vector3(-24.0, 0.0, 42.0)
 	add_child(ultontoz)
+
+	# 15-Bosqich: Boysun 10-To'lqinli Kurash Arenasi, Boss Rush va NG+
+	var earena := EndgameArenaScript.new()
+	earena.name = "EndgameArena"
+	earena.position = Vector3(-36.0, 0.0, -18.0)
+	add_child(earena)

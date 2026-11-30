@@ -28,8 +28,17 @@ const MULTIPLIERS := {
 }
 
 
+var ng_plus_level: int = 0
+
+
 func get_mult(key: String) -> float:
-	return MULTIPLIERS[difficulty].get(key, 1.0)
+	var base: float = MULTIPLIERS[difficulty].get(key, 1.0)
+	if ng_plus_level > 0:
+		if key == "enemy_hp":
+			base *= 1.0 + 0.50 * float(ng_plus_level)
+		elif key == "enemy_dmg":
+			base *= 1.0 + 0.35 * float(ng_plus_level)
+	return base
 
 
 func get_difficulty_name() -> String:
