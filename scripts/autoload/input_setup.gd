@@ -22,6 +22,7 @@ func _ready() -> void:
 	_action("interact", [_key(KEY_F)], [_button(JOY_BUTTON_Y)])
 	_action("talk", [_key(KEY_E)], [_button(JOY_BUTTON_X)])
 	_action("whistle", [_key(KEY_H)], [_button(JOY_BUTTON_DPAD_UP)])
+	_action("world_map", [_key(KEY_M)], [_button(JOY_BUTTON_BACK)])
 	_action("pause", [_key(KEY_ESCAPE)], [_button(JOY_BUTTON_START)])
 
 

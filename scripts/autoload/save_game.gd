@@ -87,6 +87,9 @@ func collect_state() -> Dictionary:
 		if node and node.get("is_depleted") and node.get("resource_node_id") != "":
 			harvested_nodes.append(String(node.get("resource_node_id")))
 	data["harvested_nodes"] = harvested_nodes
+	var wmap = get_tree().get_first_node_in_group("world_map")
+	if wmap and wmap.has_method("get_save_data"):
+		data["discovered_regions"] = wmap.get_save_data()
 	return data
 
 
@@ -227,6 +230,11 @@ func apply_state(data: Dictionary) -> void:
 			if node and node.get("resource_node_id") in harvested:
 				if node.has_method("set_depleted_silent"):
 					node.set_depleted_silent()
+
+	if data.has("discovered_regions"):
+		var wmap = get_tree().get_first_node_in_group("world_map")
+		if wmap and wmap.has_method("load_save_data"):
+			wmap.load_save_data(data["discovered_regions"])
 
 
 ## Yengilgan dushmanlar dunyoda qayta paydo bo'lmasligi uchun

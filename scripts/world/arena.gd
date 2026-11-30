@@ -34,6 +34,7 @@ const BossDragonScript = preload("res://scripts/enemies/boss_dragon.gd")
 const BossShamanScript = preload("res://scripts/enemies/boss_shaman.gd")
 const BossColossusScript = preload("res://scripts/enemies/boss_colossus.gd")
 const SiegeBattleScript = preload("res://scripts/world/siege_battle.gd")
+const WorldMapScript = preload("res://scripts/ui/world_map.gd")
 
 var _boss: CharacterBody3D
 var _dungeon_gate: StaticBody3D
@@ -92,6 +93,10 @@ func _ready() -> void:
 	var quest_journal := QuestJournalScript.new()
 	quest_journal.add_to_group("quest_journal")
 	add_child(quest_journal)
+
+	# 11-Bosqich: Minimap, Interaktiv Dunyo Xaritasi [ M ] va Fast Travel
+	var world_map := WorldMapScript.new()
+	add_child(world_map)
 
 	# Yagona yaxlit ulkan Boysun dashti zamini: PBR relyingli shader bilan qoplangan
 	_build_procedural_terrain()
