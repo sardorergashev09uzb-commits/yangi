@@ -726,9 +726,13 @@ func _build_hero_visuals() -> void:
 
 
 func _update_hero_visuals(delta: float) -> void:
+	var horiz_vel := Vector2(velocity.x, velocity.z).length()
+	var hero_glb := model.get_node_or_null("AlpomishHeroGLB")
+	if hero_glb != null:
+		ModelLoader.play_animation(hero_glb, "Run" if horiz_vel > 0.6 else "Idle", true)
+
 	# Yopinchiq tebranishi (Cape dynamic flutter & wind)
 	if _cape_pivot:
-		var horiz_vel := Vector2(velocity.x, velocity.z).length()
 		var flutter := sin(Time.get_ticks_msec() * 0.012) * 0.05
 		var target_rot_x := -clampf(horiz_vel * 0.055, 0.0, 0.72) + flutter
 		if is_gliding:

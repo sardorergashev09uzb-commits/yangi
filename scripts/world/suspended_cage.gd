@@ -42,26 +42,30 @@ func _build_cage() -> void:
 	_chain_mesh.position.y = 3.5
 	_cage_node.add_child(_chain_mesh)
 
-	# Qafas tomi va zamini (Iron plates)
-	for y in [0.0, 3.2]:
-		var plate := MeshInstance3D.new()
-		var pbox := BoxMesh.new()
-		pbox.size = Vector3(3.2, 0.12, 3.2)
-		var pmat := StandardMaterial3D.new()
-		pmat.albedo_color = Color(0.2, 0.2, 0.22)
-		pmat.metallic = 0.8
-		pbox.material = pmat
-		plate.mesh = pbox
-		plate.position.y = y
-		_cage_node.add_child(plate)
+	var cage_glb := ModelLoader.instantiate_model("world/iron_cage")
+	if cage_glb != null:
+		cage_glb.name = "IronCageGLB"
+		cage_glb.scale = Vector3(1.5, 1.4, 1.5)
+		_cage_node.add_child(cage_glb)
+	else:
+		for y in [0.0, 3.2]:
+			var plate := MeshInstance3D.new()
+			var pbox := BoxMesh.new()
+			pbox.size = Vector3(3.2, 0.12, 3.2)
+			var pmat := StandardMaterial3D.new()
+			pmat.albedo_color = Color(0.2, 0.2, 0.22)
+			pmat.metallic = 0.8
+			pbox.material = pmat
+			plate.mesh = pbox
+			plate.position.y = y
+			_cage_node.add_child(plate)
 
-	# Panjaralar (Vertical iron bars)
-	for x in [-1.5, -0.75, 0.0, 0.75, 1.5]:
-		for z in [-1.5, 1.5]:
-			_add_bar(Vector3(x, 1.6, z))
-	for z in [-0.75, 0.0, 0.75]:
-		for x in [-1.5, 1.5]:
-			_add_bar(Vector3(x, 1.6, z))
+		for x in [-1.5, -0.75, 0.0, 0.75, 1.5]:
+			for z in [-1.5, 1.5]:
+				_add_bar(Vector3(x, 1.6, z))
+		for z in [-0.75, 0.0, 0.75]:
+			for x in [-1.5, 1.5]:
+				_add_bar(Vector3(x, 1.6, z))
 
 
 func _add_bar(pos: Vector3) -> void:

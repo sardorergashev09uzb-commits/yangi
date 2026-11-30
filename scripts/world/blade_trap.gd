@@ -16,39 +16,48 @@ func _ready() -> void:
 	collision_mask = 1 << 1 # Faqat o'yinchi
 	add_to_group("traps")
 
-	# Markaziy tosh poydevor
-	var base_mi := MeshInstance3D.new()
-	var cyl := CylinderMesh.new()
-	cyl.top_radius = 0.35
-	cyl.bottom_radius = 0.45
-	cyl.height = 1.6
-	var bmat := StandardMaterial3D.new()
-	bmat.albedo_color = Color(0.25, 0.22, 0.2)
-	bmat.roughness = 0.9
-	cyl.material = bmat
-	base_mi.mesh = cyl
-	base_mi.position.y = 0.8
-	add_child(base_mi)
-
-	# Aylanuvchi tig'lar guruhi
 	_blades_node = Node3D.new()
-	_blades_node.position.y = 0.9
+	_blades_node.position.y = 0.0
 	add_child(_blades_node)
 
-	# 2 ta qarama-qarshi po'lat pichoq (Double-edged rotating scythes)
-	for rot in [0.0, PI]:
-		var blade_arm := MeshInstance3D.new()
-		var bmesh := BoxMesh.new()
-		bmesh.size = Vector3(0.06, 0.22, blade_length)
-		var pmat := StandardMaterial3D.new()
-		pmat.albedo_color = Color(0.85, 0.88, 0.92) # Yarqiroq po'lat
-		pmat.metallic = 0.95
-		pmat.roughness = 0.15
-		blade_arm.mesh = bmesh
-		blade_arm.material_override = pmat
-		blade_arm.position = Vector3(0, 0, blade_length * 0.5)
-		blade_arm.rotation.y = rot
-		_blades_node.add_child(blade_arm)
+	var trap_glb := ModelLoader.instantiate_model("world/blade_trap")
+	if trap_glb != null:
+		trap_glb.name = "BladeTrapGLB"
+		var scale_f := blade_length / 1.75
+		trap_glb.scale = Vector3(scale_f, 1.0, scale_f)
+		add_child(trap_glb)
+		var disc := trap_glb.find_child("BladeDisc", true, false) as Node3D
+		if disc != null:
+			_blades_node = disc
+		ModelLoader.play_animation(trap_glb, "Spin", true)
+	else:
+		var base_mi := MeshInstance3D.new()
+		var cyl := CylinderMesh.new()
+		cyl.top_radius = 0.35
+		cyl.bottom_radius = 0.45
+		cyl.height = 1.6
+		var bmat := StandardMaterial3D.new()
+		bmat.albedo_color = Color(0.25, 0.22, 0.2)
+		bmat.roughness = 0.9
+		cyl.material = bmat
+		base_mi.mesh = cyl
+		base_mi.position.y = 0.8
+		add_child(base_mi)
+
+		_blades_node.position.y = 0.9
+		for rot in [0.0, PI]:
+			var blade_arm := MeshInstance3D.new()
+			var bmesh := BoxMesh.new()
+			bmesh.size = Vector3(0.06, 0.22, blade_length)
+			var pmat := StandardMaterial3D.new()
+			pmat.albedo_color = Color(0.85, 0.88, 0.92)
+			pmat.metallic = 0.95
+			pmat.roughness = 0.15
+			blade_arm.mesh = bmesh
+			blade_arm.material_override = pmat
+			blade_arm.position = Vector3(0, 0, blade_length * 0.5)
+			blade_arm.rotation.y = rot
+			_blades_node.add_child(blade_arm)
 
 	# Collision shape (aylanish radiusi bo'yicha silindr)
 	var col := CollisionShape3D.new()

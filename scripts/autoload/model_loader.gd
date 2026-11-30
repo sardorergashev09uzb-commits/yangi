@@ -83,6 +83,29 @@ func find_first_mesh(root: Node) -> MeshInstance3D:
 	return null
 
 
+func find_animation_player(root: Node) -> AnimationPlayer:
+	if root == null:
+		return null
+	if root is AnimationPlayer:
+		return root as AnimationPlayer
+	for child in root.get_children():
+		var found := find_animation_player(child)
+		if found != null:
+			return found
+	return null
+
+
+func play_animation(root: Node, anim_name: String, loop: bool = true) -> void:
+	var ap := find_animation_player(root)
+	if ap == null or not ap.has_animation(anim_name):
+		return
+	var anim := ap.get_animation(anim_name)
+	if anim != null:
+		anim.loop_mode = Animation.LOOP_LINEAR if loop else Animation.LOOP_NONE
+	if ap.current_animation != anim_name:
+		ap.play(anim_name)
+
+
 func _exit_tree() -> void:
 	for k in _node_cache:
 		var n: Node = _node_cache[k]

@@ -16,6 +16,7 @@ OUT_DIR = os.path.join(PROJECT_ROOT, "assets", "models")
 sys.path.insert(0, SCRIPT_DIR)
 from glb_builder import (
     GLBModel,
+    euler_to_quat,
     make_blade_curve,
     make_box,
     make_cylinder,
@@ -25,6 +26,8 @@ from glb_builder import (
     make_sphere,
     make_torus,
 )
+from texture_generator import get_texture
+from world_models import WORLD_MODELS
 
 
 # ---------------------------------------------------------------------------
@@ -74,11 +77,11 @@ def add_humanoid_limbs(m, node_prefix, leg_mat, boot_mat, arm_mat, hand_mat, sca
 
 def build_alpomish_hero():
     m = GLBModel("AlpomishHero")
-    m.add_material("tunic_azure", (0.14, 0.32, 0.52), metallic=0.05, roughness=0.72)
-    m.add_material("armor_steel", (0.28, 0.31, 0.37), metallic=0.88, roughness=0.28)
+    m.add_material("tunic_azure", (0.90, 0.94, 1.0), metallic=0.05, roughness=0.72, texture_png=get_texture("uzbek_atlas_blue"))
+    m.add_material("armor_steel", (0.95, 0.96, 1.0), metallic=0.88, roughness=0.28, texture_png=get_texture("lamellar_steel"))
     m.add_material("gold", (0.88, 0.72, 0.22), metallic=0.92, roughness=0.24)
-    m.add_material("leather", (0.34, 0.20, 0.11), metallic=0.05, roughness=0.78)
-    m.add_material("crimson", (0.76, 0.12, 0.14), metallic=0.05, roughness=0.72)
+    m.add_material("leather", (0.85, 0.72, 0.62), metallic=0.05, roughness=0.78, texture_png=get_texture("carved_wood"))
+    m.add_material("crimson", (1.0, 1.0, 1.0), metallic=0.05, roughness=0.72, texture_png=get_texture("uzbek_atlas"))
     m.add_material("skin", (0.82, 0.64, 0.50), metallic=0.0, roughness=0.75)
     m.add_material("beard", (0.14, 0.10, 0.08), metallic=0.0, roughness=0.88)
 
@@ -173,6 +176,17 @@ def build_alpomish_hero():
               (0.68, 0.42, 0.018, 0.0, 0.30),
               (0.32, 0.46, 0.015, 0.0, 0.34),
           ]))
+
+    # Built-in glTF 2.0 Idle & Run animations
+    m.add_animation("Idle", [
+        ("Torso", "translation", [0.0, 0.9, 1.8], [(0, 0, 0), (0, 0.025, 0), (0, 0, 0)]),
+        ("Helmet", "translation", [0.0, 0.9, 1.8], [(0, 0, 0), (0, 0.025, 0), (0, 0, 0)]),
+        ("Pauldrons", "translation", [0.0, 0.9, 1.8], [(0, 0, 0), (0, 0.025, 0), (0, 0, 0)]),
+    ])
+    m.add_animation("Run", [
+        ("Torso", "translation", [0.0, 0.2, 0.4, 0.6], [(0, 0, 0), (0, 0.06, 0), (0, 0, 0), (0, 0.06, 0)]),
+        ("Hero_Arms", "rotation", [0.0, 0.3, 0.6], [euler_to_quat(0.18, 0, 0), euler_to_quat(-0.18, 0, 0), euler_to_quat(0.18, 0, 0)]),
+    ])
     return m
 
 
@@ -292,11 +306,11 @@ def build_alpomish_bow():
 def build_boychibor_horse():
     """Boychibor — Legendary winged-spirit Turkic stallion."""
     m = GLBModel("BoychiborHorse")
-    m.add_material("coat", (0.36, 0.20, 0.11), metallic=0.05, roughness=0.65)
+    m.add_material("coat", (0.95, 0.90, 0.85), metallic=0.05, roughness=0.65, texture_png=get_texture("horse_coat"))
     m.add_material("mane", (0.10, 0.07, 0.05), metallic=0.0, roughness=0.85)
     m.add_material("hoof", (0.14, 0.12, 0.11), metallic=0.1, roughness=0.50)
-    m.add_material("saddle_red", (0.68, 0.12, 0.12), metallic=0.05, roughness=0.72)
-    m.add_material("leather", (0.28, 0.15, 0.08), metallic=0.05, roughness=0.75)
+    m.add_material("saddle_red", (1.0, 1.0, 1.0), metallic=0.05, roughness=0.72, texture_png=get_texture("uzbek_atlas"))
+    m.add_material("leather", (0.85, 0.72, 0.60), metallic=0.05, roughness=0.75, texture_png=get_texture("carved_wood"))
     m.add_material("gold", (0.90, 0.74, 0.24), metallic=0.92, roughness=0.25)
 
     # Barrel torso (horizontal along Z, -Z is forward)
@@ -373,10 +387,10 @@ def build_boychibor_horse():
 def build_camel():
     """Silk Road Caravan Camel with saddlebags and brass bell."""
     m = GLBModel("SilkRoadCamel")
-    m.add_material("fur", (0.74, 0.58, 0.36), metallic=0.0, roughness=0.88)
-    m.add_material("fur_dark", (0.52, 0.38, 0.22), metallic=0.0, roughness=0.92)
-    m.add_material("carpet", (0.72, 0.16, 0.16), metallic=0.0, roughness=0.85)
-    m.add_material("pack", (0.20, 0.42, 0.52), metallic=0.0, roughness=0.80)
+    m.add_material("fur", (1.0, 1.0, 1.0), metallic=0.0, roughness=0.88, texture_png=get_texture("camel_fur"))
+    m.add_material("fur_dark", (0.72, 0.65, 0.56), metallic=0.0, roughness=0.92, texture_png=get_texture("camel_fur"))
+    m.add_material("carpet", (1.0, 1.0, 1.0), metallic=0.0, roughness=0.85, texture_png=get_texture("uzbek_atlas"))
+    m.add_material("pack", (1.0, 1.0, 1.0), metallic=0.0, roughness=0.80, texture_png=get_texture("uzbek_atlas_blue"))
     m.add_material("brass", (0.86, 0.68, 0.20), metallic=0.88, roughness=0.30)
 
     # Torso + Bactrian twin humps
@@ -611,7 +625,7 @@ def build_boss_surxayil():
 def build_boss_dragon():
     """Yetti Boshli Qora Ajdaho — Sculpted Draconic Torso, Tail, Claws & Dorsal Spines."""
     m = GLBModel("BossDragon")
-    m.add_material("scales", (0.10, 0.09, 0.12), metallic=0.35, roughness=0.42)
+    m.add_material("scales", (1.0, 1.0, 1.0), metallic=0.35, roughness=0.42, texture_png=get_texture("dragon_scales"))
     m.add_material("belly", (0.36, 0.14, 0.10), metallic=0.15, roughness=0.60)
     m.add_material("spine", (0.68, 0.18, 0.08), metallic=0.25, roughness=0.45, emissive=(0.35, 0.06, 0.01))
     m.add_material("claw", (0.82, 0.76, 0.62), metallic=0.1, roughness=0.55)
@@ -740,8 +754,8 @@ def build_boss_colossus():
 def build_npc_villager():
     """Traditional Uzbek/Turkic NPC (Chapan to'n, belbog' sash, do'ppi)."""
     m = GLBModel("NPCVillager")
-    m.add_material("robe", (0.24, 0.42, 0.36), metallic=0.0, roughness=0.80)
-    m.add_material("sash", (0.78, 0.22, 0.16), metallic=0.0, roughness=0.75)
+    m.add_material("robe", (1.0, 1.0, 1.0), metallic=0.0, roughness=0.80, texture_png=get_texture("chapan_striped"))
+    m.add_material("sash", (1.0, 1.0, 1.0), metallic=0.0, roughness=0.75, texture_png=get_texture("uzbek_atlas"))
     m.add_material("skin", (0.84, 0.66, 0.52), metallic=0.0, roughness=0.75)
     m.add_material("doppi", (0.12, 0.12, 0.16), metallic=0.05, roughness=0.70)
     m.add_material("gold", (0.90, 0.76, 0.28), metallic=0.85, roughness=0.30)
@@ -784,21 +798,21 @@ def build_npc_villager():
 def build_yurt():
     """Traditional Boysun O'tov (Yurt) with ornate felt dome, shanyrak & carved door."""
     m = GLBModel("BoysunYurt")
-    m.add_material("felt", (0.93, 0.89, 0.82), metallic=0.0, roughness=0.95)
-    m.add_material("felt_band", (0.68, 0.14, 0.14), metallic=0.0, roughness=0.88)
+    m.add_material("felt", (1.0, 1.0, 1.0), metallic=0.0, roughness=0.95, texture_png=get_texture("uzbek_felt"))
+    m.add_material("felt_band", (1.0, 1.0, 1.0), metallic=0.0, roughness=0.88, texture_png=get_texture("uzbek_atlas"))
     m.add_material("gold_trim", (0.86, 0.68, 0.22), metallic=0.35, roughness=0.55)
-    m.add_material("wood", (0.42, 0.24, 0.12), metallic=0.0, roughness=0.80)
-    m.add_material("stone", (0.44, 0.42, 0.40), metallic=0.0, roughness=0.92)
+    m.add_material("wood", (1.0, 1.0, 1.0), metallic=0.0, roughness=0.80, texture_png=get_texture("carved_wood"))
+    m.add_material("stone", (0.90, 0.90, 0.90), metallic=0.0, roughness=0.92, texture_png=get_texture("weathered_stone"))
 
     # Outer white felt wall & sculpted dome (Qubba)
     m.add("YurtBody", "felt",
           make_lathe([
               (3.85, 0.00), (3.70, 1.92), (3.45, 2.40),
               (2.75, 3.05), (1.75, 3.55), (0.85, 3.82),
-          ], segments=24))
+          ], segments=24), uv_scale=0.22)
     # Crimson decorative belbog' band & golden zigzag trim
     m.add("Ornament", "felt_band",
-          make_cylinder(3.78, 3.74, 0.36, 24), pos=(0, 1.72, 0))
+          make_cylinder(3.78, 3.74, 0.36, 24), pos=(0, 1.72, 0), uv_scale=0.5)
     m.add("Ornament", "gold_trim", make_torus(3.76, 0.045, 24, 8), pos=(0, 1.90, 0))
     m.add("Ornament", "gold_trim", make_torus(3.78, 0.045, 24, 8), pos=(0, 1.54, 0))
 
@@ -831,8 +845,8 @@ def build_yurt():
 def build_ancient_balbal():
     """Qadimiy Tosh Balbal — Carved Turkic Ancestral Monolith."""
     m = GLBModel("AncientBalbal")
-    m.add_material("stone", (0.48, 0.46, 0.42), metallic=0.05, roughness=0.92)
-    m.add_material("stone_dark", (0.34, 0.32, 0.30), metallic=0.05, roughness=0.94)
+    m.add_material("stone", (1.0, 1.0, 1.0), metallic=0.05, roughness=0.92, texture_png=get_texture("weathered_stone"))
+    m.add_material("stone_dark", (0.72, 0.70, 0.68), metallic=0.05, roughness=0.94, texture_png=get_texture("weathered_stone"))
     m.add_material("rune_glow", (0.28, 0.85, 0.95), metallic=0.1, roughness=0.30, emissive=(0.15, 0.65, 0.80))
 
     # Pedestal & weathered carved monolith
@@ -860,7 +874,7 @@ def build_ancient_balbal():
 def build_treasure_chest():
     """Ornate Silk Road Xazina Sandig'i (Treasure Chest)."""
     m = GLBModel("TreasureChest")
-    m.add_material("walnut", (0.38, 0.21, 0.11), metallic=0.05, roughness=0.72)
+    m.add_material("walnut", (1.0, 1.0, 1.0), metallic=0.05, roughness=0.72, texture_png=get_texture("carved_wood"))
     m.add_material("iron", (0.20, 0.21, 0.24), metallic=0.88, roughness=0.35)
     m.add_material("gold", (0.94, 0.78, 0.22), metallic=0.95, roughness=0.20)
 
@@ -884,10 +898,10 @@ def build_treasure_chest():
 def build_siege_catapult():
     """Qamal Katapultasi (Heavy Siege Catapult / Onager)."""
     m = GLBModel("SiegeCatapult")
-    m.add_material("timber", (0.38, 0.23, 0.12), metallic=0.0, roughness=0.84)
+    m.add_material("timber", (1.0, 1.0, 1.0), metallic=0.0, roughness=0.84, texture_png=get_texture("carved_wood"))
     m.add_material("iron", (0.22, 0.23, 0.26), metallic=0.86, roughness=0.36)
     m.add_material("rope", (0.68, 0.58, 0.40), metallic=0.0, roughness=0.92)
-    m.add_material("boulder", (0.42, 0.40, 0.38), metallic=0.0, roughness=0.95)
+    m.add_material("boulder", (0.90, 0.90, 0.90), metallic=0.0, roughness=0.95, texture_png=get_texture("weathered_stone"))
 
     # Heavy chassis beams
     for side in (-1, 1):
@@ -930,27 +944,27 @@ def build_siege_catapult():
 # ===========================================================================
 
 MODELS = [
-    ("hero/alpomish_hero.glb",      build_alpomish_hero),
-    ("hero/alpomish_sword.glb",     build_alpomish_sword),
-    ("hero/alpomish_shield.glb",    build_alpomish_shield),
-    ("hero/alpomish_bow.glb",       build_alpomish_bow),
+    ("hero/alpomish_hero.glb",        build_alpomish_hero),
+    ("hero/alpomish_sword.glb",       build_alpomish_sword),
+    ("hero/alpomish_shield.glb",      build_alpomish_shield),
+    ("hero/alpomish_bow.glb",         build_alpomish_bow),
     ("creatures/boychibor_horse.glb", build_boychibor_horse),
-    ("creatures/camel.glb",         build_camel),
-    ("creatures/sheep.glb",         build_sheep),
-    ("enemies/kalmyk_warrior.glb",  build_kalmyk_warrior),
-    ("enemies/bandit_chief.glb",    build_bandit_chief),
-    ("enemies/steppe_giant.glb",    build_steppe_giant),
-    ("enemies/allied_warrior.glb",  build_allied_warrior),
-    ("enemies/boss_surxayil.glb",   build_boss_surxayil),
-    ("enemies/boss_dragon.glb",     build_boss_dragon),
-    ("enemies/boss_shaman.glb",     build_boss_shaman),
-    ("enemies/boss_colossus.glb",   build_boss_colossus),
-    ("npcs/npc_villager.glb",       build_npc_villager),
-    ("world/yurt.glb",              build_yurt),
-    ("world/ancient_balbal.glb",    build_ancient_balbal),
-    ("world/treasure_chest.glb",    build_treasure_chest),
-    ("world/siege_catapult.glb",    build_siege_catapult),
-]
+    ("creatures/camel.glb",           build_camel),
+    ("creatures/sheep.glb",           build_sheep),
+    ("enemies/kalmyk_warrior.glb",    build_kalmyk_warrior),
+    ("enemies/bandit_chief.glb",      build_bandit_chief),
+    ("enemies/steppe_giant.glb",      build_steppe_giant),
+    ("enemies/allied_warrior.glb",    build_allied_warrior),
+    ("enemies/boss_surxayil.glb",     build_boss_surxayil),
+    ("enemies/boss_dragon.glb",       build_boss_dragon),
+    ("enemies/boss_shaman.glb",       build_boss_shaman),
+    ("enemies/boss_colossus.glb",     build_boss_colossus),
+    ("npcs/npc_villager.glb",         build_npc_villager),
+    ("world/yurt.glb",                build_yurt),
+    ("world/ancient_balbal.glb",      build_ancient_balbal),
+    ("world/treasure_chest.glb",      build_treasure_chest),
+    ("world/siege_catapult.glb",      build_siege_catapult),
+] + WORLD_MODELS
 
 
 def main():

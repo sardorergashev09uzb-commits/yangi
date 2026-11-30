@@ -37,13 +37,28 @@ func start_siege() -> void:
 	# 2. Qal'a qo'riqchilari to'lqinini chiqarish
 	_spawn_fortress_garrison()
 
-	# 3. 3D Qamal Katapultalari (.glb)
+	# 3. 3D Qamal Katapultalari, Qal'a Darvozasi va Minoralar (.glb)
+	var gate_glb := ModelLoader.instantiate_model("world/fortress_gate")
+	if gate_glb != null:
+		gate_glb.position = global_position + Vector3(0.0, 0.0, -16.0)
+		gate_glb.rotation_degrees.y = 180.0
+		add_child(gate_glb)
+
 	for side in [-1.0, 1.0]:
 		var cat_glb := ModelLoader.instantiate_model("world/siege_catapult")
 		if cat_glb != null:
 			cat_glb.position = global_position + Vector3(side * 9.0, 0.0, -14.0)
 			cat_glb.rotation_degrees.y = 180.0
 			add_child(cat_glb)
+		var tower_glb := ModelLoader.instantiate_model("world/watchtower")
+		if tower_glb != null:
+			tower_glb.position = global_position + Vector3(side * 13.0, 0.0, -16.0)
+			add_child(tower_glb)
+		var banner_glb := ModelLoader.instantiate_model("world/camp_banner")
+		if banner_glb != null:
+			banner_glb.position = global_position + Vector3(side * 6.5, 0.0, 10.0)
+			ModelLoader.play_animation(banner_glb, "Idle", true)
+			add_child(banner_glb)
 
 	Audio.play_boss_slam()
 	FX.shockwave_ring(global_position + Vector3.UP * 0.2, 12.0, Color(1.0, 0.4, 0.1), 0.6)

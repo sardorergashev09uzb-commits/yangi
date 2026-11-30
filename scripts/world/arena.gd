@@ -238,29 +238,25 @@ func _build_chorsu_market() -> void:
 	_box(Vector3(28.0, 0.015, 8.0), Vector3(18.0, 0.02, 12.0), Color(0.48, 0.44, 0.38))
 	_box(Vector3(28.0, 0.025, 8.0), Vector3(16.0, 0.01, 3.0), Color(0.65, 0.22, 0.18))
 
-	# 1. Usta Temirchi ustaxonasi (Blacksmith forge & anvil)
-	# Tosh pech (Forge furnace)
-	_box(Vector3(21.0, 0.9, 5.5), Vector3(2.4, 1.8, 2.0), Color(0.28, 0.26, 0.25))
-	# Qizigan ko'mir (Glowing embers)
-	_box(Vector3(21.0, 0.7, 6.2), Vector3(1.4, 0.4, 0.8), Color(0.95, 0.35, 0.1))
-	# Mo'ri (Chimney)
-	_box(Vector3(21.0, 2.4, 5.5), Vector3(1.0, 1.4, 1.0), Color(0.22, 0.20, 0.20))
+	# 1. Usta Temirchi ustaxonasi (3D GLB Forge & Anvil)
+	var forge_glb := ModelLoader.instantiate_model("world/blacksmith_forge")
+	if forge_glb != null:
+		forge_glb.position = Vector3(21.5, 0.0, 6.0)
+		forge_glb.rotation_degrees.y = 180.0
+		forge_glb.scale = Vector3(1.2, 1.2, 1.2)
+		add_child(forge_glb)
+	else:
+		_box(Vector3(21.0, 0.9, 5.5), Vector3(2.4, 1.8, 2.0), Color(0.28, 0.26, 0.25))
+		_box(Vector3(21.0, 0.7, 6.2), Vector3(1.4, 0.4, 0.8), Color(0.95, 0.35, 0.1))
+		_box(Vector3(21.0, 2.4, 5.5), Vector3(1.0, 1.4, 1.0), Color(0.22, 0.20, 0.20))
+
 	# Olov nuri (Forge fire light)
 	var forge_light := OmniLight3D.new()
-	forge_light.position = Vector3(21.0, 1.2, 6.5)
+	forge_light.position = Vector3(21.5, 1.4, 6.5)
 	forge_light.light_color = Color(1.0, 0.45, 0.15)
 	forge_light.light_energy = 2.2
 	forge_light.omni_range = 7.0
 	add_child(forge_light)
-
-	# Sanddon (Anvil on tree stump)
-	_box(Vector3(22.8, 0.35, 7.2), Vector3(0.65, 0.7, 0.65), Color(0.42, 0.28, 0.18))
-	_box(Vector3(22.8, 0.75, 7.2), Vector3(0.45, 0.2, 0.85), Color(0.18, 0.20, 0.22))
-	_box(Vector3(22.8, 0.8, 6.6), Vector3(0.2, 0.1, 0.4), Color(0.22, 0.24, 0.26))
-
-	# Qurol rastasi (Weapon rack with props)
-	_box(Vector3(24.5, 0.8, 5.5), Vector3(0.2, 1.6, 1.8), Color(0.38, 0.25, 0.15))
-	_box(Vector3(24.4, 0.8, 5.5), Vector3(0.05, 1.2, 0.3), Color(0.7, 0.75, 0.8))
 
 	# Usta Temirchi NPC
 	var blacksmith = NPCScript.new()
@@ -270,29 +266,48 @@ func _build_chorsu_market() -> void:
 	blacksmith.rotation_degrees.y = 180.0
 	add_child(blacksmith)
 
-	# 2. Savdogar Karvonboshi rastasi (Merchant stall & canopy)
-	# Yog'och peshtaxta (Wooden stall counter)
-	_box(Vector3(33.0, 0.45, 6.5), Vector3(3.2, 0.9, 1.2), Color(0.45, 0.30, 0.16))
+	# 2. Savdogar Karvonboshi rastasi (3D GLB Market Stall & Crates)
+	var stall_glb := ModelLoader.instantiate_model("world/market_stall")
+	if stall_glb != null:
+		stall_glb.position = Vector3(33.0, 0.0, 6.5)
+		stall_glb.rotation_degrees.y = 180.0
+		stall_glb.scale = Vector3(1.2, 1.2, 1.2)
+		add_child(stall_glb)
+	else:
+		_box(Vector3(33.0, 0.45, 6.5), Vector3(3.2, 0.9, 1.2), Color(0.45, 0.30, 0.16))
 
-	# Soya-bon ustunlari (Canopy posts)
-	_box(Vector3(31.5, 1.3, 5.8), Vector3(0.12, 2.6, 0.12), Color(0.35, 0.22, 0.12))
-	_box(Vector3(34.5, 1.3, 5.8), Vector3(0.12, 2.6, 0.12), Color(0.35, 0.22, 0.12))
-	_box(Vector3(31.5, 1.15, 7.2), Vector3(0.12, 2.3, 0.12), Color(0.35, 0.22, 0.12))
-	_box(Vector3(34.5, 1.15, 7.2), Vector3(0.12, 2.3, 0.12), Color(0.35, 0.22, 0.12))
+	for crate_pos in [Vector3(31.2, 0.0, 5.0), Vector3(34.6, 0.0, 5.0)]:
+		var crate_glb := ModelLoader.instantiate_model("world/wooden_crate")
+		if crate_glb != null:
+			crate_glb.position = crate_pos
+			add_child(crate_glb)
 
-	# Shohi chodir soyaboni (Canopy silk roof)
-	var canopy := _box(Vector3(33.0, 2.45, 6.5), Vector3(3.6, 0.08, 2.0), Color(0.8, 0.18, 0.18))
-	canopy.rotation_degrees.x = 10.0
+	# Boysun Qudug'i, Tug'lari, Daraxtlar va Sahro Qoyalari (3D GLB Dunyo bezaklari)
+	var well_glb := ModelLoader.instantiate_model("world/well_shrine")
+	if well_glb != null:
+		well_glb.position = Vector3(27.5, 0.0, 12.5)
+		add_child(well_glb)
 
-	# Peshtaxtadagi mollar (Qimiz ko'zasi, malham idishi, taqa)
-	_box(Vector3(32.2, 1.05, 6.5), Vector3(0.3, 0.4, 0.3), Color(0.75, 0.55, 0.35))
-	_box(Vector3(33.0, 0.98, 6.5), Vector3(0.35, 0.15, 0.35), Color(0.3, 0.6, 0.35))
-	_box(Vector3(33.8, 0.95, 6.5), Vector3(0.25, 0.08, 0.25), Color(0.95, 0.8, 0.2))
+	for banner_pos in [Vector3(19.5, 0.0, 11.5), Vector3(36.0, 0.0, 11.5)]:
+		var banner_glb := ModelLoader.instantiate_model("world/camp_banner")
+		if banner_glb != null:
+			banner_glb.position = banner_pos
+			ModelLoader.play_animation(banner_glb, "Idle", true)
+			add_child(banner_glb)
 
-	# Savdo qutilari va bochkalar (Crates & barrels)
-	_box(Vector3(31.6, 0.45, 5.0), Vector3(0.9, 0.9, 0.9), Color(0.5, 0.36, 0.22))
-	_box(Vector3(34.0, 0.4, 5.0), Vector3(1.1, 0.8, 1.0), Color(0.48, 0.34, 0.20))
-	_box(Vector3(31.6, 1.15, 5.0), Vector3(0.7, 0.6, 0.7), Color(0.52, 0.38, 0.24))
+	for tree_pos in [Vector3(-18.0, 0.0, 12.0), Vector3(14.0, 0.0, -14.0), Vector3(-24.0, 0.0, -18.0), Vector3(38.0, 0.0, 18.0)]:
+		var tree_glb := ModelLoader.instantiate_model("world/steppe_tree")
+		if tree_glb != null:
+			tree_glb.position = tree_pos
+			tree_glb.scale = Vector3(1.3, 1.3, 1.3)
+			add_child(tree_glb)
+
+	for rock_pos in [Vector3(55.0, 0.0, 35.0), Vector3(68.0, 0.0, 52.0), Vector3(45.0, 0.0, 62.0)]:
+		var rock_glb := ModelLoader.instantiate_model("world/desert_rock")
+		if rock_glb != null:
+			rock_glb.position = rock_pos
+			rock_glb.scale = Vector3(1.6, 1.6, 1.6)
+			add_child(rock_glb)
 
 	# Savdogar Karvonboshi NPC
 	var merchant = NPCScript.new()

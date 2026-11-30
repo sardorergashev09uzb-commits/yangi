@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 """
-Pure-Python glTF 2.0 (.glb) 3D Mesh Sculpting & Export Library.
-Zero external dependencies — produces spec-compliant binary glTF 2.0 files
-with PBR metallic-roughness materials, smooth/flat normals, and named scene nodes.
+Pure-Python glTF 2.0 (.glb) 3D Mesh Sculpting, PBR Texture Embedding & Animation Library.
+Produces spec-compliant binary glTF 2.0 files with:
+- Smooth & flat normals
+- Box-projected UV coordinates (TEXCOORD_0)
+- Embedded PNG baseColorTexture images
+- glTF 2.0 keyframe node animations (translation, rotation quaternion, scale)
 """
 
 import json
@@ -57,6 +60,19 @@ def rot_z(v, ang):
     return (v[0] * c - v[1] * s, v[0] * s + v[1] * c, v[2])
 
 
+def euler_to_quat(rx=0.0, ry=0.0, rz=0.0):
+    """Convert Euler angles (radians, XYZ) to unit quaternion (x, y, z, w) for glTF."""
+    cx, sx = math.cos(rx * 0.5), math.sin(rx * 0.5)
+    cy, sy = math.cos(ry * 0.5), math.sin(ry * 0.5)
+    cz, sz = math.cos(rz * 0.5), math.sin(rz * 0.5)
+    return (
+        sx * cy * cz - cx * sy * sz,
+        cx * sy * cz + sx * cy * sz,
+        cx * cy * sz - sx * sy * cz,
+        cx * cy * cz + sx * sy * sz,
+    )
+
+
 def transform_pt(v, pos=(0, 0, 0), rot=(0, 0, 0), scale=(1, 1, 1)):
     x, y, z = v[0] * scale[0], v[1] * scale[1], v[2] * scale[2]
     p = (x, y, z)
@@ -69,22 +85,32 @@ def transform_pt(v, pos=(0, 0, 0), rot=(0, 0, 0), scale=(1, 1, 1)):
     return (p[0] + pos[0], p[1] + pos[1], p[2] + pos[2])
 
 
+def _box_uv(p, n, uv_scale=1.0):
+    """Tri-planar box projection UV from vertex position and normal."""
+    ax, ay, az = abs(n[0]), abs(n[1]), abs(n[2])
+    if ay >= ax and ay >= az:
+        return (p[0] * uv_scale, p[2] * uv_scale)
+    if ax >= az:
+        return (p[2] * uv_scale, p[1] * uv_scale)
+    return (p[0] * uv_scale, p[1] * uv_scale)
+
+
 # ---------------------------------------------------------------------------
 # Mesh Primitive Container
 # ---------------------------------------------------------------------------
 
 class MeshPart:
-    """Holds geometry for a single material group (triangles + normals)."""
+    """Holds geometry for a single material group (positions, normals, UVs, indices)."""
 
     def __init__(self, material_name):
         self.material_name = material_name
-        self.positions = []  # list of (x, y, z)
-        self.normals = []    # list of (nx, ny, nz)
-        self.indices = []    # list of int (triangle triplets)
+        self.positions = []
+        self.normals = []
+        self.uvs = []
+        self.indices = []
 
-    def add_triangles(self, verts, tris, flat=False, pos=(0, 0, 0), rot=(0, 0, 0), scale=(1, 1, 1)):
+    def add_triangles(self, verts, tris, flat=False, pos=(0, 0, 0), rot=(0, 0, 0), scale=(1, 1, 1), uv_scale=1.0):
         t_verts = [transform_pt(v, pos, rot, scale) for v in verts]
-        # Detect inverted winding if negative scale product
         flip = (scale[0] * scale[1] * scale[2]) < 0
         if flip:
             tris = [(a, c, b) for (a, b, c) in tris]
@@ -96,6 +122,7 @@ class MeshPart:
                 base = len(self.positions)
                 self.positions.extend((p0, p1, p2))
                 self.normals.extend((n, n, n))
+                self.uvs.extend((_box_uv(p0, n, uv_scale), _box_uv(p1, n, uv_scale), _box_uv(p2, n, uv_scale)))
                 self.indices.extend((base, base + 1, base + 2))
         else:
             accum = [[0.0, 0.0, 0.0] for _ in range(len(t_verts))]
@@ -108,8 +135,10 @@ class MeshPart:
                     accum[idx][2] += n[2]
             base = len(self.positions)
             for i, p in enumerate(t_verts):
+                n = v_norm(tuple(accum[i]))
                 self.positions.append(p)
-                self.normals.append(v_norm(tuple(accum[i])))
+                self.normals.append(n)
+                self.uvs.append(_box_uv(p, n, uv_scale))
             for (i0, i1, i2) in tris:
                 self.indices.extend((base + i0, base + i1, base + i2))
 
@@ -126,15 +155,14 @@ def make_box(sx=1.0, sy=1.0, sz=1.0, bevel=0.0):
             (-hx, -hy,  hz), (hx, -hy,  hz), (hx, hy,  hz), (-hx, hy,  hz),
         ]
         tris = [
-            (0, 2, 1), (0, 3, 2),  # -Z
-            (4, 5, 6), (4, 6, 7),  # +Z
-            (0, 1, 5), (0, 5, 4),  # -Y
-            (3, 7, 6), (3, 6, 2),  # +Y
-            (0, 4, 7), (0, 7, 3),  # -X
-            (1, 2, 6), (1, 6, 5),  # +X
+            (0, 2, 1), (0, 3, 2),
+            (4, 5, 6), (4, 6, 7),
+            (0, 1, 5), (0, 5, 4),
+            (3, 7, 6), (3, 6, 2),
+            (0, 4, 7), (0, 7, 3),
+            (1, 2, 6), (1, 6, 5),
         ]
         return verts, tris
-    # Beveled box via 4-ring loft along Y
     b = min(bevel, hx * 0.45, hy * 0.45, hz * 0.45)
     rings = [
         (-hy, hx - b, hz - b),
@@ -146,7 +174,6 @@ def make_box(sx=1.0, sy=1.0, sz=1.0, bevel=0.0):
 
 
 def make_rect_loft(rings, cap_bottom=True, cap_top=True):
-    """rings: list of (y, hx, hz) or (y, hx, hz, x_off, z_off)."""
     verts = []
     tris = []
     n_rings = len(rings)
@@ -180,10 +207,6 @@ def make_rect_loft(rings, cap_bottom=True, cap_top=True):
 
 
 def make_lathe(profile, segments=16, cap_bottom=True, cap_top=True):
-    """
-    Surface of revolution around Y axis.
-    profile: list of (radius, y) tuples from bottom to top.
-    """
     verts = []
     tris = []
     n_rings = len(profile)
@@ -215,10 +238,6 @@ def make_lathe(profile, segments=16, cap_bottom=True, cap_top=True):
 
 
 def make_ellipsoid_loft(rings, segments=14, cap_bottom=True, cap_top=True):
-    """
-    Sculpted organic loft along arbitrary centerline!
-    rings: list of (cx, cy, cz, rx, rz) or (cx, cy, cz, rx, rz, tilt_x).
-    """
     verts = []
     tris = []
     n_rings = len(rings)
@@ -262,7 +281,6 @@ def make_ellipsoid_loft(rings, segments=14, cap_bottom=True, cap_top=True):
 def make_sphere(radius=0.5, seg_u=14, seg_v=10, sx=1.0, sy=1.0, sz=1.0):
     verts = []
     tris = []
-    # Bottom pole
     verts.append((0.0, -radius * sy, 0.0))
     for iv in range(1, seg_v):
         phi = -math.pi * 0.5 + math.pi * iv / seg_v
@@ -271,15 +289,12 @@ def make_sphere(radius=0.5, seg_u=14, seg_v=10, sx=1.0, sy=1.0, sz=1.0):
         for iu in range(seg_u):
             theta = 2.0 * math.pi * iu / seg_u
             verts.append((math.cos(theta) * rr * sx, y, math.sin(theta) * rr * sz))
-    # Top pole
     top_idx = len(verts)
     verts.append((0.0, radius * sy, 0.0))
 
-    # Bottom cap
     for iu in range(seg_u):
         iun = (iu + 1) % seg_u
         tris.append((0, 1 + iu, 1 + iun))
-    # Middle bands
     for iv in range(seg_v - 2):
         b0 = 1 + iv * seg_u
         b1 = 1 + (iv + 1) * seg_u
@@ -287,7 +302,6 @@ def make_sphere(radius=0.5, seg_u=14, seg_v=10, sx=1.0, sy=1.0, sz=1.0):
             iun = (iu + 1) % seg_u
             tris.append((b0 + iu, b1 + iun, b0 + iun))
             tris.append((b0 + iu, b1 + iu, b1 + iun))
-    # Top cap
     tb = 1 + (seg_v - 2) * seg_u
     for iu in range(seg_u):
         iun = (iu + 1) % seg_u
@@ -329,23 +343,17 @@ def make_torus(major_r=0.4, minor_r=0.05, seg_major=20, seg_minor=10):
 
 
 def make_blade_curve(points, width_profile, thickness=0.03):
-    """
-    Builds a curved, double-beveled sword blade along a 2D spine in YZ plane.
-    points: list of (y, z) spine points
-    width_profile: list of blade widths along spine
-    """
     verts = []
     tris = []
     n = len(points)
     for i, ((y, z), w) in enumerate(zip(points, width_profile)):
-        # Cross-section diamond: left edge, top spine, right edge, bottom spine
         hw = w * 0.5
         ht = thickness * 0.5 * max(0.2, 1.0 - 0.65 * (i / max(1, n - 1)))
         verts.extend([
-            (0.0, y, z - hw),   # sharp front edge
-            (ht,  y, z),        # right fuller ridge
-            (0.0, y, z + hw),   # back edge
-            (-ht, y, z),        # left fuller ridge
+            (0.0, y, z - hw),
+            (ht,  y, z),
+            (0.0, y, z + hw),
+            (-ht, y, z),
         ])
     for i in range(n - 1):
         b0 = i * 4
@@ -354,10 +362,8 @@ def make_blade_curve(points, width_profile, thickness=0.03):
             jn = (j + 1) % 4
             tris.append((b0 + j, b1 + jn, b0 + jn))
             tris.append((b0 + j, b1 + j, b1 + jn))
-    # Cap base
     tris.append((0, 1, 2))
     tris.append((0, 2, 3))
-    # Cap tip
     t = (n - 1) * 4
     tris.append((t, t + 2, t + 1))
     tris.append((t, t + 3, t + 2))
@@ -369,14 +375,17 @@ def make_blade_curve(points, width_profile, thickness=0.03):
 # ---------------------------------------------------------------------------
 
 class GLBModel:
-    """Assembles named parts & PBR materials and writes a valid glTF 2.0 .glb file."""
+    """Assembles named parts, PBR materials, embedded PNG textures, and glTF animations."""
 
     def __init__(self, name="Model"):
         self.name = name
-        self.materials = {}   # mat_name -> dict
-        self.nodes = {}       # node_name -> dict of mat_name -> MeshPart
+        self.materials = {}     # mat_name -> dict
+        self.mat_textures = {}  # mat_name -> png_bytes
+        self.nodes = {}         # node_name -> dict of mat_name -> MeshPart
+        self.animations = []    # list of (anim_name, [(node_name, path, times, values), ...])
 
-    def add_material(self, name, color, metallic=0.0, roughness=0.75, emissive=None, double_sided=False):
+    def add_material(self, name, color=(1.0, 1.0, 1.0), metallic=0.0, roughness=0.75,
+                     emissive=None, double_sided=False, texture_png=None):
         r, g, b = color[0], color[1], color[2]
         a = color[3] if len(color) > 3 else 1.0
         mat = {
@@ -392,6 +401,18 @@ class GLBModel:
         if double_sided:
             mat["doubleSided"] = True
         self.materials[name] = mat
+        if texture_png is not None:
+            self.mat_textures[name] = texture_png
+
+    def add_animation(self, anim_name, tracks):
+        """
+        Add a glTF 2.0 animation clip.
+        tracks: list of (node_name, path, times, values)
+          - path: 'translation' (VEC3), 'rotation' (VEC4 quat), or 'scale' (VEC3)
+          - times: list of floats (seconds)
+          - values: list of tuples matching path
+        """
+        self.animations.append((anim_name, tracks))
 
     def _get_part(self, node_name, mat_name):
         if node_name not in self.nodes:
@@ -400,47 +421,79 @@ class GLBModel:
             self.nodes[node_name][mat_name] = MeshPart(mat_name)
         return self.nodes[node_name][mat_name]
 
-    def add(self, node_name, mat_name, geom, pos=(0, 0, 0), rot=(0, 0, 0), scale=(1, 1, 1), flat=False):
+    def add(self, node_name, mat_name, geom, pos=(0, 0, 0), rot=(0, 0, 0), scale=(1, 1, 1),
+            flat=False, uv_scale=0.65):
         verts, tris = geom
         part = self._get_part(node_name, mat_name)
-        part.add_triangles(verts, tris, flat=flat, pos=pos, rot=rot, scale=scale)
+        part.add_triangles(verts, tris, flat=flat, pos=pos, rot=rot, scale=scale, uv_scale=uv_scale)
 
     def export_glb(self, filepath):
         os.makedirs(os.path.dirname(filepath), exist_ok=True)
 
-        mat_names = list(self.materials.keys())
-        mat_index = {m: i for i, m in enumerate(mat_names)}
-        gltf_materials = [self.materials[m] for m in mat_names]
-
         bin_data = bytearray()
         buffer_views = []
         accessors = []
+        gltf_images = []
+        gltf_textures = []
+        gltf_samplers = []
         gltf_meshes = []
         gltf_nodes = []
+        node_name_to_idx = {}
         child_node_indices = []
 
-        def append_buffer(raw_bytes, target):
-            # 4-byte alignment
+        def append_buffer(raw_bytes, target=None):
             while len(bin_data) % 4 != 0:
                 bin_data.append(0)
             offset = len(bin_data)
             bin_data.extend(raw_bytes)
             bv_idx = len(buffer_views)
-            buffer_views.append({
+            bv = {
                 "buffer": 0,
                 "byteOffset": offset,
                 "byteLength": len(raw_bytes),
-                "target": target,
-            })
+            }
+            if target is not None:
+                bv["target"] = target
+            buffer_views.append(bv)
             return bv_idx
 
+        # Materials + embedded PNG textures
+        mat_names = list(self.materials.keys())
+        mat_index = {m: i for i, m in enumerate(mat_names)}
+        gltf_materials = []
+        if self.mat_textures:
+            gltf_samplers.append({
+                "magFilter": 9729,  # LINEAR
+                "minFilter": 9987,  # LINEAR_MIPMAP_LINEAR
+                "wrapS": 10497,     # REPEAT
+                "wrapT": 10497,     # REPEAT
+            })
+        for m_name in mat_names:
+            mat_copy = json.loads(json.dumps(self.materials[m_name]))
+            if m_name in self.mat_textures:
+                png_bytes = self.mat_textures[m_name]
+                img_bv = append_buffer(png_bytes, target=None)
+                img_idx = len(gltf_images)
+                gltf_images.append({
+                    "bufferView": img_bv,
+                    "mimeType": "image/png",
+                })
+                tex_idx = len(gltf_textures)
+                gltf_textures.append({
+                    "sampler": 0,
+                    "source": img_idx,
+                })
+                mat_copy["pbrMetallicRoughness"]["baseColorTexture"] = {"index": tex_idx}
+            gltf_materials.append(mat_copy)
+
+        # Meshes & Nodes
         for node_name, parts_by_mat in self.nodes.items():
             primitives = []
             for mat_name, part in parts_by_mat.items():
                 if not part.indices:
                     continue
 
-                # Positions
+                # POSITION
                 pos_bytes = bytearray()
                 min_p = [1e30, 1e30, 1e30]
                 max_p = [-1e30, -1e30, -1e30]
@@ -452,18 +505,18 @@ class GLBModel:
                     if x > max_p[0]: max_p[0] = x
                     if y > max_p[1]: max_p[1] = y
                     if z > max_p[2]: max_p[2] = z
-                pos_bv = append_buffer(pos_bytes, 34962)  # ARRAY_BUFFER
+                pos_bv = append_buffer(pos_bytes, 34962)
                 pos_acc = len(accessors)
                 accessors.append({
                     "bufferView": pos_bv,
-                    "componentType": 5126,  # FLOAT
+                    "componentType": 5126,
                     "count": len(part.positions),
                     "type": "VEC3",
                     "min": min_p,
                     "max": max_p,
                 })
 
-                # Normals
+                # NORMAL
                 nrm_bytes = bytearray()
                 for (nx, ny, nz) in part.normals:
                     nrm_bytes.extend(struct.pack("<fff", nx, ny, nz))
@@ -471,23 +524,36 @@ class GLBModel:
                 nrm_acc = len(accessors)
                 accessors.append({
                     "bufferView": nrm_bv,
-                    "componentType": 5126,  # FLOAT
+                    "componentType": 5126,
                     "count": len(part.normals),
                     "type": "VEC3",
                 })
 
-                # Indices
+                # TEXCOORD_0
+                uv_bytes = bytearray()
+                for (u, v) in part.uvs:
+                    uv_bytes.extend(struct.pack("<ff", u, v))
+                uv_bv = append_buffer(uv_bytes, 34962)
+                uv_acc = len(accessors)
+                accessors.append({
+                    "bufferView": uv_bv,
+                    "componentType": 5126,
+                    "count": len(part.uvs),
+                    "type": "VEC2",
+                })
+
+                # INDICES
                 use_uint32 = len(part.positions) > 65535
                 idx_bytes = bytearray()
                 if use_uint32:
                     for idx in part.indices:
                         idx_bytes.extend(struct.pack("<I", idx))
-                    comp_type = 5125  # UNSIGNED_INT
+                    comp_type = 5125
                 else:
                     for idx in part.indices:
                         idx_bytes.extend(struct.pack("<H", idx))
-                    comp_type = 5123  # UNSIGNED_SHORT
-                idx_bv = append_buffer(idx_bytes, 34963)  # ELEMENT_ARRAY_BUFFER
+                    comp_type = 5123
+                idx_bv = append_buffer(idx_bytes, 34963)
                 idx_acc = len(accessors)
                 accessors.append({
                     "bufferView": idx_bv,
@@ -500,6 +566,7 @@ class GLBModel:
                     "attributes": {
                         "POSITION": pos_acc,
                         "NORMAL": nrm_acc,
+                        "TEXCOORD_0": uv_acc,
                     },
                     "indices": idx_acc,
                     "material": mat_index[mat_name],
@@ -510,14 +577,75 @@ class GLBModel:
                 gltf_meshes.append({"name": node_name, "primitives": primitives})
                 node_idx = len(gltf_nodes)
                 gltf_nodes.append({"name": node_name, "mesh": mesh_idx})
+                node_name_to_idx[node_name] = node_idx
                 child_node_indices.append(node_idx)
 
-        # Root container node
         root_idx = len(gltf_nodes)
         gltf_nodes.append({
             "name": self.name,
             "children": child_node_indices,
         })
+        node_name_to_idx[self.name] = root_idx
+
+        # Animations
+        gltf_animations = []
+        for anim_name, tracks in self.animations:
+            channels = []
+            samplers = []
+            for (target_name, path, times, values) in tracks:
+                if target_name not in node_name_to_idx:
+                    continue
+                t_bytes = bytearray()
+                for t in times:
+                    t_bytes.extend(struct.pack("<f", float(t)))
+                t_bv = append_buffer(t_bytes, target=None)
+                t_acc = len(accessors)
+                accessors.append({
+                    "bufferView": t_bv,
+                    "componentType": 5126,
+                    "count": len(times),
+                    "type": "SCALAR",
+                    "min": [float(min(times))],
+                    "max": [float(max(times))],
+                })
+
+                v_bytes = bytearray()
+                if path == "rotation":
+                    acc_type = "VEC4"
+                    for q in values:
+                        v_bytes.extend(struct.pack("<ffff", q[0], q[1], q[2], q[3]))
+                else:
+                    acc_type = "VEC3"
+                    for vec in values:
+                        v_bytes.extend(struct.pack("<fff", vec[0], vec[1], vec[2]))
+                v_bv = append_buffer(v_bytes, target=None)
+                v_acc = len(accessors)
+                accessors.append({
+                    "bufferView": v_bv,
+                    "componentType": 5126,
+                    "count": len(values),
+                    "type": acc_type,
+                })
+
+                s_idx = len(samplers)
+                samplers.append({
+                    "input": t_acc,
+                    "interpolation": "LINEAR",
+                    "output": v_acc,
+                })
+                channels.append({
+                    "sampler": s_idx,
+                    "target": {
+                        "node": node_name_to_idx[target_name],
+                        "path": path,
+                    },
+                })
+            if channels:
+                gltf_animations.append({
+                    "name": anim_name,
+                    "channels": channels,
+                    "samplers": samplers,
+                })
 
         while len(bin_data) % 4 != 0:
             bin_data.append(0)
@@ -525,7 +653,7 @@ class GLBModel:
         gltf = {
             "asset": {
                 "version": "2.0",
-                "generator": "Alpamish-3D-Sculptor",
+                "generator": "Alpamish-3D-Sculptor-v2",
             },
             "scene": 0,
             "scenes": [{"name": self.name, "nodes": [root_idx]}],
@@ -536,6 +664,12 @@ class GLBModel:
             "bufferViews": buffer_views,
             "buffers": [{"byteLength": len(bin_data)}],
         }
+        if gltf_images:
+            gltf["images"] = gltf_images
+            gltf["textures"] = gltf_textures
+            gltf["samplers"] = gltf_samplers
+        if gltf_animations:
+            gltf["animations"] = gltf_animations
 
         json_bytes = json.dumps(gltf, separators=(",", ":")).encode("utf-8")
         while len(json_bytes) % 4 != 0:
@@ -543,12 +677,9 @@ class GLBModel:
 
         total_length = 12 + 8 + len(json_bytes) + 8 + len(bin_data)
         with open(filepath, "wb") as f:
-            # GLB header
             f.write(struct.pack("<4sII", b"glTF", 2, total_length))
-            # JSON chunk
             f.write(struct.pack("<II", len(json_bytes), 0x4E4F534A))
             f.write(json_bytes)
-            # BIN chunk
             f.write(struct.pack("<II", len(bin_data), 0x004E4942))
             f.write(bin_data)
 

@@ -59,18 +59,22 @@ func _build_puzzle_chamber() -> void:
 		var m_root := Node3D.new()
 		m_root.position = mirror_positions[i]
 
-		# Ko'zgu poydevori
-		var base := MeshInstance3D.new()
-		var cyl := CylinderMesh.new()
-		cyl.top_radius = 0.4
-		cyl.bottom_radius = 0.5
-		cyl.height = 1.2
-		var bmat := StandardMaterial3D.new()
-		bmat.albedo_color = Color(0.3, 0.28, 0.25)
-		cyl.material = bmat
-		base.mesh = cyl
-		base.position.y = 0.6
-		m_root.add_child(base)
+		var ped_glb := ModelLoader.instantiate_model("world/mirror_pedestal")
+		if ped_glb != null:
+			ped_glb.name = "MirrorPedestalGLB"
+			m_root.add_child(ped_glb)
+		else:
+			var base := MeshInstance3D.new()
+			var cyl := CylinderMesh.new()
+			cyl.top_radius = 0.4
+			cyl.bottom_radius = 0.5
+			cyl.height = 1.2
+			var bmat := StandardMaterial3D.new()
+			bmat.albedo_color = Color(0.3, 0.28, 0.25)
+			cyl.material = bmat
+			base.mesh = cyl
+			base.position.y = 0.6
+			m_root.add_child(base)
 
 		# Buriluvchi ko'zgu qismi (Pivot)
 		var pivot := Node3D.new()
