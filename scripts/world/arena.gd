@@ -36,6 +36,7 @@ const BossColossusScript = preload("res://scripts/enemies/boss_colossus.gd")
 const SiegeBattleScript = preload("res://scripts/world/siege_battle.gd")
 const WorldMapScript = preload("res://scripts/ui/world_map.gd")
 const SkillTreeMenuScript = preload("res://scripts/ui/skill_tree_menu.gd")
+const WeatherSystemScript = preload("res://scripts/world/weather_system.gd")
 
 var _boss: CharacterBody3D
 var _dungeon_gate: StaticBody3D
@@ -102,6 +103,10 @@ func _ready() -> void:
 	# 12-Bosqich: 3 yo'nalishli Mahorat Daraxti [ K ]
 	var skill_tree := SkillTreeMenuScript.new()
 	add_child(skill_tree)
+
+	# 13-Bosqich: Dinamik Ob-havo Tizimi (Yomg'ir, Chaqmoq, Qum Bo'roni)
+	var weather_sys := WeatherSystemScript.new()
+	add_child(weather_sys)
 
 	# Yagona yaxlit ulkan Boysun dashti zamini: PBR relyingli shader bilan qoplangan
 	_build_procedural_terrain()

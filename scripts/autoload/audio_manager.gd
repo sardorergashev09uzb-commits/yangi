@@ -59,15 +59,28 @@ func _generate_all_sounds() -> void:
 	_streams["dom_d4"] = _gen_dombira(293.66, 0.35) # D4
 	_streams["dom_strum"] = _gen_dombira_strum()
 
+	# 13-Bosqich: Milliy Nay, Surnay va Ob-havo tovushlari
+	_streams["nay_d4"] = _gen_nay(293.66, 0.72)
+	_streams["nay_a4"] = _gen_nay(440.00, 0.68)
+	_streams["surnay_g4"] = _gen_surnay(392.00, 0.28)
+	_streams["surnay_d5"] = _gen_surnay(587.33, 0.28)
+	_streams["thunder"] = _gen_thunder()
+	_streams["wind_gust"] = _gen_wind_gust()
 
-enum MusicState { CALM, BATTLE }
+
+enum MusicState { CALM, BAZAAR, BATTLE, DUNGEON }
 var current_music_state := MusicState.CALM
 var _calm_beat := 0
 var _combat_cooldown := 0.0
 
 const CALM_MELODY := [
 	"dom_d3", "", "dom_g3", "", "dom_a3", "dom_d4", "dom_c4", "",
-	"dom_a3", "", "dom_g3", "", "dom_d3", "", "dom_g3", ""
+	"dom_a3", "", "dom_g3", "", "dom_d3", "", "nay_d4", ""
+]
+
+const BAZAAR_MELODY := [
+	"dom_g3", "surnay_g4", "dom_a3", "", "dom_d4", "surnay_d5", "dom_c4", "",
+	"dom_a3", "surnay_g4", "dom_g3", "dom_d4", "dom_strum", "", "dom_a3", ""
 ]
 
 const BATTLE_MELODY := [
@@ -81,11 +94,15 @@ func _process(delta: float) -> void:
 	if not is_music_enabled or get_tree().paused:
 		return
 
-	# Dushman yaqinligini aniqlash (Jang holatiga avtomatik o'tish)
+	# Dushman yaqinligi va hududni aniqlash
 	var player = get_tree().get_first_node_in_group("player")
 	var in_combat := false
+	var in_bazaar := false
+	var in_dungeon := false
 	if player and is_instance_valid(player):
 		var p_pos: Vector3 = player.global_position
+		in_bazaar = Vector2(p_pos.x - 28.0, p_pos.z - 8.0).length() < 18.0
+		in_dungeon = p_pos.y < -3.0 or p_pos.z < -125.0
 		for e in get_tree().get_nodes_in_group("enemies"):
 			if e and is_instance_valid(e) and not e.is_queued_for_deletion():
 				var d: float = p_pos.distance_to(e.global_position)
@@ -98,31 +115,57 @@ func _process(delta: float) -> void:
 		current_music_state = MusicState.BATTLE
 	elif _combat_cooldown > 0.0:
 		_combat_cooldown -= delta
+	elif in_dungeon:
+		current_music_state = MusicState.DUNGEON
+	elif in_bazaar:
+		current_music_state = MusicState.BAZAAR
 	else:
 		current_music_state = MusicState.CALM
 
 	# Milliy musiqani ijro etish
 	_music_timer += delta
-	var beat_len := 0.18 if current_music_state == MusicState.BATTLE else 0.36
+	var beat_len := 0.36
+	if current_music_state == MusicState.BATTLE:
+		beat_len = 0.18
+	elif current_music_state == MusicState.BAZAAR:
+		beat_len = 0.24
+	elif current_music_state == MusicState.DUNGEON:
+		beat_len = 0.52
+
 	if _music_timer >= beat_len:
 		_music_timer -= beat_len
 		if current_music_state == MusicState.BATTLE:
 			var idx := _music_beat % BATTLE_MELODY.size()
 			_music_beat += 1
-			# Doyra zarbi
 			var doyra_type: int = BATTLE_DOYRA[idx % BATTLE_DOYRA.size()]
 			if doyra_type == 1:
 				play_sfx("doyra_gum", randf_range(0.96, 1.04), music_volume_db + 1.0)
 			elif doyra_type == 2:
 				play_sfx("doyra_bak", randf_range(0.95, 1.05), music_volume_db - 2.0)
-			# Do'mbira kuyi
 			var note_name: String = BATTLE_MELODY[idx]
 			if note_name != "":
 				play_sfx(note_name, randf_range(0.98, 1.02), music_volume_db + 2.0)
+		elif current_music_state == MusicState.BAZAAR:
+			var idx := _calm_beat % BAZAAR_MELODY.size()
+			_calm_beat += 1
+			var doyra_b: int = USUL_BEATS[idx % USUL_BEATS.size()]
+			if doyra_b == 1:
+				play_sfx("doyra_gum", 1.0, music_volume_db - 2.0)
+			elif doyra_b == 2:
+				play_sfx("doyra_bak", 1.05, music_volume_db - 4.0)
+			var note_b: String = BAZAAR_MELODY[idx]
+			if note_b != "":
+				play_sfx(note_b, randf_range(0.99, 1.01), music_volume_db - 1.0)
+		elif current_music_state == MusicState.DUNGEON:
+			var idx := _calm_beat % 8
+			_calm_beat += 1
+			if idx == 0:
+				play_sfx("doyra_gum", 0.72, music_volume_db - 5.0)
+			elif idx == 4:
+				play_sfx("nay_d4", 0.78, music_volume_db - 4.0)
 		else:
 			var idx := _calm_beat % CALM_MELODY.size()
 			_calm_beat += 1
-			# Dasht nafasi: mayin do'mbira va vaqti-vaqti bilan mayin doyra
 			if idx % 8 == 0:
 				play_sfx("doyra_gum", 0.9, music_volume_db - 6.0)
 			var note_name: String = CALM_MELODY[idx]
@@ -488,3 +531,77 @@ func _gen_dombira_strum() -> AudioStreamWAV:
 
 	return _create_wav(bytes, rate)
 
+
+
+func play_thunder() -> void:
+	play_sfx("thunder", randf_range(0.85, 1.08), 2.0)
+
+
+func play_wind_gust() -> void:
+	play_sfx("wind_gust", randf_range(0.88, 1.15), -4.0)
+
+
+func _gen_nay(freq: float, dur: float) -> AudioStreamWAV:
+	var rate := 22050
+	var samples := int(rate * dur)
+	var bytes := PackedByteArray()
+	bytes.resize(samples * 2)
+	for i in range(samples):
+		var t := float(i) / rate
+		var env := sin(PI * clampf(t / dur, 0.0, 1.0))
+		var vib := sin(TAU * 5.0 * t) * 2.5
+		var s := sin(TAU * (freq + vib) * t) * 0.60 + sin(TAU * freq * 2.0 * t) * 0.14
+		var breath := randf_range(-0.08, 0.08)
+		var val := int(clampf((s + breath) * env, -1.0, 1.0) * 18000)
+		bytes.encode_s16(i * 2, val)
+	return _create_wav(bytes, rate)
+
+
+func _gen_surnay(freq: float, dur: float) -> AudioStreamWAV:
+	var rate := 22050
+	var samples := int(rate * dur)
+	var bytes := PackedByteArray()
+	bytes.resize(samples * 2)
+	for i in range(samples):
+		var t := float(i) / rate
+		var env := minf(t * 25.0, 1.0) * exp(-t * 4.5)
+		var s := sin(TAU * freq * t) * 0.5 + sin(TAU * freq * 2.0 * t) * 0.28 + sin(TAU * freq * 3.0 * t) * 0.18
+		var val := int(clampf(s * env, -1.0, 1.0) * 19000)
+		bytes.encode_s16(i * 2, val)
+	return _create_wav(bytes, rate)
+
+
+func _gen_thunder() -> AudioStreamWAV:
+	var rate := 22050
+	var dur := 1.4
+	var samples := int(rate * dur)
+	var bytes := PackedByteArray()
+	bytes.resize(samples * 2)
+	var lp := 0.0
+	for i in range(samples):
+		var t := float(i) / rate
+		var env := exp(-t * 2.1) * (1.0 + 0.35 * sin(t * 14.0))
+		var white := randf_range(-1.0, 1.0)
+		lp = lp * 0.94 + white * 0.06
+		var sub := sin(TAU * lerpf(72.0, 32.0, t / dur) * t) * 0.5
+		var val := int(clampf((lp * 3.2 + sub) * env, -1.0, 1.0) * 26000)
+		bytes.encode_s16(i * 2, val)
+	return _create_wav(bytes, rate)
+
+
+func _gen_wind_gust() -> AudioStreamWAV:
+	var rate := 22050
+	var dur := 1.8
+	var samples := int(rate * dur)
+	var bytes := PackedByteArray()
+	bytes.resize(samples * 2)
+	var lp := 0.0
+	for i in range(samples):
+		var t := float(i) / rate
+		var env := sin(PI * clampf(t / dur, 0.0, 1.0))
+		var white := randf_range(-1.0, 1.0)
+		lp = lp * 0.92 + white * 0.08
+		var whistle := sin(TAU * (240.0 + 90.0 * sin(t * 2.0)) * t) * 0.08
+		var val := int(clampf((lp * 2.4 + whistle) * env, -1.0, 1.0) * 18000)
+		bytes.encode_s16(i * 2, val)
+	return _create_wav(bytes, rate)
