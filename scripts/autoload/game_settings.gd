@@ -45,6 +45,53 @@ func get_difficulty_name() -> String:
 	return NAMES.get(difficulty, "Oddiy")
 
 
+enum GraphicsQuality { LOW, MEDIUM, HIGH }
+
+signal graphics_quality_changed(quality: GraphicsQuality)
+
+var graphics_quality: GraphicsQuality = GraphicsQuality.HIGH
+var show_fps: bool = false
+
+const QUALITY_NAMES := {
+	GraphicsQuality.LOW: "Past (Tezkor)",
+	GraphicsQuality.MEDIUM: "O'rta",
+	GraphicsQuality.HIGH: "Yuqori (Ultra)",
+}
+
+
+func get_quality_name() -> String:
+	return QUALITY_NAMES.get(graphics_quality, "Yuqori")
+
+
+func cycle_graphics_quality() -> GraphicsQuality:
+	match graphics_quality:
+		GraphicsQuality.HIGH:
+			graphics_quality = GraphicsQuality.MEDIUM
+		GraphicsQuality.MEDIUM:
+			graphics_quality = GraphicsQuality.LOW
+		GraphicsQuality.LOW:
+			graphics_quality = GraphicsQuality.HIGH
+	apply_graphics_quality()
+	graphics_quality_changed.emit(graphics_quality)
+	return graphics_quality
+
+
+func apply_graphics_quality() -> void:
+	var vp := get_viewport()
+	if vp == null:
+		return
+	match graphics_quality:
+		GraphicsQuality.LOW:
+			vp.msaa_3d = Viewport.MSAA_DISABLED
+			vp.scaling_3d_scale = 0.75
+		GraphicsQuality.MEDIUM:
+			vp.msaa_3d = Viewport.MSAA_2X
+			vp.scaling_3d_scale = 0.90
+		GraphicsQuality.HIGH:
+			vp.msaa_3d = Viewport.MSAA_4X
+			vp.scaling_3d_scale = 1.0
+
+
 func cycle_difficulty() -> Difficulty:
 	match difficulty:
 		Difficulty.EASY:

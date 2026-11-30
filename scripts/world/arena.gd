@@ -40,6 +40,7 @@ const WeatherSystemScript = preload("res://scripts/world/weather_system.gd")
 const BowTrialShrineScript = preload("res://scripts/world/bow_trial_shrine.gd")
 const BossUltontozScript = preload("res://scripts/enemies/boss_ultontoz.gd")
 const EndgameArenaScript = preload("res://scripts/world/endgame_arena.gd")
+const FPSOverlayScript = preload("res://scripts/ui/fps_overlay.gd")
 
 var _boss: CharacterBody3D
 var _dungeon_gate: StaticBody3D
@@ -110,6 +111,9 @@ func _ready() -> void:
 	# 13-Bosqich: Dinamik Ob-havo Tizimi (Yomg'ir, Chaqmoq, Qum Bo'roni)
 	var weather_sys := WeatherSystemScript.new()
 	add_child(weather_sys)
+
+	# 16-Bosqich: FPS va Grafika Sifati ko'rsatkichi ([F3] / [F4])
+	add_child(FPSOverlayScript.new())
 
 	# Yagona yaxlit ulkan Boysun dashti zamini: PBR relyingli shader bilan qoplangan
 	_build_procedural_terrain()
