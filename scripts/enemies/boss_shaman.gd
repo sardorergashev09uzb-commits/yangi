@@ -69,6 +69,7 @@ func _build_visuals() -> void:
 	col.position.y = 1.2
 	add_child(col)
 
+	var staff_parent: Node3D = self
 	var shaman_glb := ModelLoader.instantiate_model("enemies/boss_shaman")
 	if shaman_glb != null:
 		shaman_glb.name = "BossShamanGLB"
@@ -118,6 +119,7 @@ func _build_visuals() -> void:
 		staff.position = Vector3(0.65, 1.3, -0.3)
 		staff.rotation_degrees.z = -10.0
 		add_child(staff)
+		staff_parent = staff
 
 	_staff_orb = MeshInstance3D.new()
 	var osph := SphereMesh.new()
@@ -128,8 +130,8 @@ func _build_visuals() -> void:
 	omat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	omat.albedo_color = Color(0.85, 0.2, 1.0) # Binafsha jodugarlik nuri
 	_staff_orb.material_override = omat
-	_staff_orb.position = Vector3(0, 1.35, 0)
-	staff.add_child(_staff_orb)
+	_staff_orb.position = Vector3(0.64, 2.78, -0.16) if staff_parent == self else Vector3(0, 1.35, 0)
+	staff_parent.add_child(_staff_orb)
 
 
 func _physics_process(delta: float) -> void:
