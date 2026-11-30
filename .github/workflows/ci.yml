@@ -48,15 +48,20 @@ jobs:
           unzip -q godot.zip
           chmod +x Godot_v4.3-stable_linux.x86_64
           mv Godot_v4.3-stable_linux.x86_64 /usr/local/bin/godot
+      - name: Import project & build class_name cache
+        run: timeout 120 godot --headless --path . --import || true
       - name: Run 3D Models & Stage 10-15 Headless Tests
         run: |
           for t in \
             res://tests/models_3d_test.tscn \
+            res://tests/hero_expansion_test.tscn \
+            res://tests/mythic_bosses_test.tscn \
+            res://tests/siege_victory_test.tscn \
             res://tests/map_fast_travel_test.tscn \
             res://tests/skill_tree_gear_test.tscn \
             res://tests/weather_audio_test.tscn \
             res://tests/ultontoz_finale_test.tscn \
             res://tests/endgame_modes_test.tscn; do
             echo "=== Running $t ==="
-            timeout 60 godot --headless --path . "$t"
+            timeout 45 godot --headless --path . "$t"
           done
