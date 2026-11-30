@@ -99,8 +99,44 @@ def build_alpomish_crown_armor():
     return m
 
 
+def build_boss_ultontoz():
+    """Ultontoz — Usurper Warlord Boss in stolen dark-crimson royal armor & jagged crown."""
+    m = GLBModel("BossUltontoz")
+    m.add_material("royal_dark", (0.85, 0.72, 0.72), metallic=0.15, roughness=0.65, texture_png=get_texture("uzbek_atlas"))
+    m.add_material("obsidian", (0.16, 0.14, 0.18), metallic=0.88, roughness=0.28, texture_png=get_texture("lamellar_steel"))
+    m.add_material("gold", (0.94, 0.76, 0.20), metallic=0.95, roughness=0.22)
+    m.add_material("venom", (0.20, 0.92, 0.35), metallic=0.2, roughness=0.20, emissive=(0.12, 0.78, 0.25))
+    m.add_material("skin", (0.72, 0.56, 0.44), metallic=0.0, roughness=0.78)
+
+    # Tall regal armored robe & boots
+    for side in (-1, 1):
+        m.add("Legs", "obsidian", make_cylinder(0.11, 0.12, 0.85, 10), pos=(side * 0.18, 0.42, 0))
+    m.add("Torso", "royal_dark",
+          make_lathe([(0.52, 0.18), (0.44, 0.85), (0.36, 1.30), (0.42, 1.78), (0.26, 1.92)], segments=16))
+    m.add("Torso", "obsidian",
+          make_ellipsoid_loft([(0, 1.15, 0, 0.36, 0.26), (0, 1.65, 0, 0.42, 0.28)], segments=14), flat=True)
+    m.add("Torso", "gold", make_torus(0.38, 0.032, 18, 8), pos=(0, 1.12, 0))
+    # Spiked dark pauldrons
+    for side in (-1, 1):
+        m.add("Pauldrons", "obsidian", make_sphere(0.22, 10, 8), pos=(side * 0.48, 1.74, 0), flat=True)
+        m.add("Pauldrons", "gold", make_cylinder(0.045, 0.008, 0.30, 8),
+              pos=(side * 0.58, 1.94, 0), rot=(0, 0, -side * 0.5))
+    # Head & jagged usurper crown
+    m.add("Head", "skin", make_sphere(0.19, 12, 10), pos=(0, 2.08, 0))
+    m.add("Crown", "gold", make_torus(0.20, 0.03, 18, 8), pos=(0, 2.22, 0))
+    for i in range(6):
+        ang = i * (math.pi / 3.0)
+        m.add("Crown", "gold", make_cylinder(0.035, 0.006, 0.22, 6),
+              pos=(math.cos(ang) * 0.19, 2.34, math.sin(ang) * 0.19))
+    # Venomous gilded spear
+    m.add("Spear", "obsidian", make_cylinder(0.03, 0.03, 2.6, 8), pos=(0.56, 1.35, -0.25))
+    m.add("Spear", "venom", make_cylinder(0.08, 0.006, 0.55, 6), pos=(0.56, 2.75, -0.25), flat=True)
+    return m
+
+
 HERO_GEAR_MODELS = [
     ("hero/alpomish_sword_gold.glb",    build_alpomish_sword_gold),
     ("hero/alpomish_shield_legend.glb", build_alpomish_shield_legend),
     ("hero/alpomish_crown_armor.glb",   build_alpomish_crown_armor),
+    ("enemies/boss_ultontoz.glb",       build_boss_ultontoz),
 ]

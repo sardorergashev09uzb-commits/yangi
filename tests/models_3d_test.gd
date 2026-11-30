@@ -38,6 +38,7 @@ const EXPECTED_MODELS := [
 	"hero/alpomish_sword_gold",
 	"hero/alpomish_shield_legend",
 	"hero/alpomish_crown_armor",
+	"enemies/boss_ultontoz",
 ]
 
 const EXPECTED_ANIMS := {

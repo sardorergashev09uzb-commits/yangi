@@ -136,6 +136,20 @@ var quests: Dictionary = {
 		"max_progress": 3,
 		"objectives": ["1-qo'yni topish [ E ]", "2-qo'yni topish [ E ]", "3-qo'yni topish [ E ]"]
 	},
+	"ultontoz_finale": {
+		"id": "ultontoz_finale",
+		"category": "main",
+		"title": "Alpomishning Qaytishi: Ultontoz Fitnasi",
+		"desc": "Boysunga qaytib 14 botmon parli yoyni tortish va bosqinchi Ultontozni yengib Barchinoy bilan to'y qilish",
+		"hint": "Boysun maydonida 14 botmon yoyni torting [ E ] va Ultontozni yenging",
+		"lore": "Yetti yillik zindon va Qalmoq qamalidan so'ng Alpomish Boysunga qaytdi. Taxtni egallab Barchinoyga uylanmoqchi bo'lgan Ultontozni fosh etish vaqti keldi!",
+		"completed": false,
+		"xp": 500,
+		"gold": 300,
+		"progress": 0,
+		"max_progress": 1,
+		"objectives": ["14 botmon parli yoyni tortish [ E ]", "Yakuniy boss Ultontozni mag'lub etish"]
+	},
 	"ancient_balbals": {
 		"id": "ancient_balbals",
 		"category": "side",

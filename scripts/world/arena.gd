@@ -37,6 +37,8 @@ const SiegeBattleScript = preload("res://scripts/world/siege_battle.gd")
 const WorldMapScript = preload("res://scripts/ui/world_map.gd")
 const SkillTreeMenuScript = preload("res://scripts/ui/skill_tree_menu.gd")
 const WeatherSystemScript = preload("res://scripts/world/weather_system.gd")
+const BowTrialShrineScript = preload("res://scripts/world/bow_trial_shrine.gd")
+const BossUltontozScript = preload("res://scripts/enemies/boss_ultontoz.gd")
 
 var _boss: CharacterBody3D
 var _dungeon_gate: StaticBody3D
@@ -192,6 +194,9 @@ func _ready() -> void:
 
 	# 9-bosqich: Qalmoq Qal'asi Katta Qamali (Epic Siege Battle)
 	_build_siege_battle()
+
+	# 14-bosqich: Alpomishning Qaytishi — 14 Botmon Yoy Sinovi va Ultontoz Yakuniy Bossi
+	_build_ultontoz_finale()
 
 	# O'yinchi qayta tirilganda arenani tiklash ulanishi
 	_connect_player_respawn.call_deferred()
@@ -964,3 +969,14 @@ func _build_siege_battle() -> void:
 
 
 
+
+func _build_ultontoz_finale() -> void:
+	var trial := BowTrialShrineScript.new()
+	trial.name = "BowTrialShrine"
+	trial.position = Vector3(-12.0, 0.0, 26.0)
+	add_child(trial)
+
+	var ultontoz := BossUltontozScript.new()
+	ultontoz.name = "BossUltontoz"
+	ultontoz.position = Vector3(-24.0, 0.0, 42.0)
+	add_child(ultontoz)
