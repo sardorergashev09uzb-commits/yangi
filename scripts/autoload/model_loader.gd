@@ -95,15 +95,38 @@ func find_animation_player(root: Node) -> AnimationPlayer:
 	return null
 
 
+const ANIM_ALIASES := {
+	"Idle": ["Idle", "Idle_2", "Idle_B", "Eating"],
+	"Run": ["Running_A", "Run", "Gallop", "Walking_A", "Walk"],
+	"Walk": ["Walking_A", "Walk", "Running_A"],
+	"Gallop": ["Gallop", "Running_A", "Walk"],
+	"Jump": ["Gallop_Jump", "Jump_Full_Short", "Jump_Start"],
+	"Attack": ["1H_Melee_Attack_Slice_Diagonal", "1H_Melee_Attack_Chop", "Attack_Headbutt"],
+	"Block": ["Blocking", "Block"],
+	"Death": ["Death_A", "Death"],
+	"Spin": ["Spin"],
+}
+
+
 func play_animation(root: Node, anim_name: String, loop: bool = true) -> void:
 	var ap := find_animation_player(root)
-	if ap == null or not ap.has_animation(anim_name):
+	if ap == null:
 		return
-	var anim := ap.get_animation(anim_name)
+	var chosen := ""
+	if ap.has_animation(anim_name):
+		chosen = anim_name
+	elif ANIM_ALIASES.has(anim_name):
+		for cand in ANIM_ALIASES[anim_name]:
+			if ap.has_animation(cand):
+				chosen = cand
+				break
+	if chosen == "":
+		return
+	var anim := ap.get_animation(chosen)
 	if anim != null:
 		anim.loop_mode = Animation.LOOP_LINEAR if loop else Animation.LOOP_NONE
-	if ap.current_animation != anim_name:
-		ap.play(anim_name)
+	if ap.current_animation != chosen:
+		ap.play(chosen)
 
 
 func _exit_tree() -> void:

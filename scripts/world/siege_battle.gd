@@ -42,6 +42,7 @@ func start_siege() -> void:
 	if gate_glb != null:
 		gate_glb.position = global_position + Vector3(0.0, 0.0, -16.0)
 		gate_glb.rotation_degrees.y = 180.0
+		gate_glb.scale = Vector3(4.5, 4.5, 4.5)
 		add_child(gate_glb)
 
 	for side in [-1.0, 1.0]:
@@ -53,6 +54,7 @@ func start_siege() -> void:
 		var tower_glb := ModelLoader.instantiate_model("world/watchtower")
 		if tower_glb != null:
 			tower_glb.position = global_position + Vector3(side * 13.0, 0.0, -16.0)
+			tower_glb.scale = Vector3(3.6, 3.6, 3.6)
 			add_child(tower_glb)
 		var banner_glb := ModelLoader.instantiate_model("world/camp_banner")
 		if banner_glb != null:

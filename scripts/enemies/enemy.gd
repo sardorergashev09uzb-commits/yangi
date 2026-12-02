@@ -88,7 +88,9 @@ func _build_visuals() -> void:
 	var enemy_glb := ModelLoader.instantiate_model("enemies/kalmyk_warrior")
 	if enemy_glb != null:
 		enemy_glb.name = "KalmykWarriorGLB"
+		enemy_glb.rotation_degrees.y = 180.0
 		add_child(enemy_glb)
+		ModelLoader.play_animation(enemy_glb, "Idle", true)
 		var torso := enemy_glb.find_child("Torso", true, false) as MeshInstance3D
 		if torso != null:
 			torso.material_override = _mat

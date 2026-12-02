@@ -296,7 +296,7 @@ func _build_chorsu_market() -> void:
 	if stall_glb != null:
 		stall_glb.position = Vector3(33.0, 0.0, 6.5)
 		stall_glb.rotation_degrees.y = 180.0
-		stall_glb.scale = Vector3(1.2, 1.2, 1.2)
+		stall_glb.scale = Vector3(3.2, 3.2, 3.2)
 		add_child(stall_glb)
 	else:
 		_box(Vector3(33.0, 0.45, 6.5), Vector3(3.2, 0.9, 1.2), Color(0.45, 0.30, 0.16))
@@ -311,12 +311,14 @@ func _build_chorsu_market() -> void:
 	var well_glb := ModelLoader.instantiate_model("world/well_shrine")
 	if well_glb != null:
 		well_glb.position = Vector3(27.5, 0.0, 12.5)
+		well_glb.scale = Vector3(2.8, 2.8, 2.8)
 		add_child(well_glb)
 
 	for banner_pos in [Vector3(19.5, 0.0, 11.5), Vector3(36.0, 0.0, 11.5)]:
 		var banner_glb := ModelLoader.instantiate_model("world/camp_banner")
 		if banner_glb != null:
 			banner_glb.position = banner_pos
+			banner_glb.scale = Vector3(1.4, 1.4, 1.4)
 			ModelLoader.play_animation(banner_glb, "Idle", true)
 			add_child(banner_glb)
 
@@ -324,14 +326,14 @@ func _build_chorsu_market() -> void:
 		var tree_glb := ModelLoader.instantiate_model("world/steppe_tree")
 		if tree_glb != null:
 			tree_glb.position = tree_pos
-			tree_glb.scale = Vector3(1.3, 1.3, 1.3)
+			tree_glb.scale = Vector3(4.5, 4.5, 4.5)
 			add_child(tree_glb)
 
 	for rock_pos in [Vector3(55.0, 0.0, 35.0), Vector3(68.0, 0.0, 52.0), Vector3(45.0, 0.0, 62.0)]:
 		var rock_glb := ModelLoader.instantiate_model("world/desert_rock")
 		if rock_glb != null:
 			rock_glb.position = rock_pos
-			rock_glb.scale = Vector3(1.6, 1.6, 1.6)
+			rock_glb.scale = Vector3(3.8, 3.8, 3.8)
 			add_child(rock_glb)
 
 	# Savdogar Karvonboshi NPC

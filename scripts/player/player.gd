@@ -532,10 +532,12 @@ func _update_bow_visuals() -> void:
 # ---------------------------------------------------------------- Qahramon ko'rinishi va mahoratlari
 
 func _build_hero_visuals() -> void:
-	# 0. Asosiy 3D qahramon modeli (.glb)
+	# 0. Asosiy 3D qahramon modeli (.glb — KayKit Knight)
 	var hero_glb := ModelLoader.instantiate_model("hero/alpomish_hero")
 	if hero_glb != null:
 		hero_glb.name = "AlpomishHeroGLB"
+		hero_glb.rotation_degrees.y = 180.0
+		hero_glb.scale = Vector3(0.95, 0.95, 0.95)
 		model.add_child(hero_glb)
 		var placeholder_body := model.get_node_or_null("Body")
 		if placeholder_body:
@@ -744,7 +746,14 @@ func _update_hero_visuals(delta: float) -> void:
 	var horiz_vel := Vector2(velocity.x, velocity.z).length()
 	var hero_glb := model.get_node_or_null("AlpomishHeroGLB")
 	if hero_glb != null:
-		ModelLoader.play_animation(hero_glb, "Run" if horiz_vel > 0.6 else "Idle", true)
+		if state == State.ATTACK:
+			ModelLoader.play_animation(hero_glb, "Attack", false)
+		elif is_blocking:
+			ModelLoader.play_animation(hero_glb, "Block", true)
+		elif horiz_vel > 0.6:
+			ModelLoader.play_animation(hero_glb, "Run", true)
+		else:
+			ModelLoader.play_animation(hero_glb, "Idle", true)
 
 	# Yopinchiq tebranishi (Cape dynamic flutter & wind)
 	if _cape_pivot:

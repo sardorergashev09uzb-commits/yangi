@@ -57,8 +57,10 @@ func _build_visuals() -> void:
 	var horse_glb := ModelLoader.instantiate_model("creatures/boychibor_horse")
 	if horse_glb != null:
 		horse_glb.name = "BoychiborGLB"
-		horse_glb.scale = Vector3(1.12, 1.12, 1.12)
+		horse_glb.rotation_degrees.y = 180.0
+		horse_glb.scale = Vector3(0.65, 0.65, 0.65)
 		_body_mesh.add_child(horse_glb)
+		ModelLoader.play_animation(horse_glb, "Idle", true)
 		for i in 4:
 			var leg_node := horse_glb.find_child("Leg_%d" % i, true, false) as Node3D
 			if leg_node != null:

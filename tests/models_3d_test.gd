@@ -42,9 +42,9 @@ const EXPECTED_MODELS := [
 ]
 
 const EXPECTED_ANIMS := {
-	"hero/alpomish_hero": ["Idle", "Run"],
+	"hero/alpomish_hero": ["Idle", "Running_A"],
+	"creatures/boychibor_horse": ["Idle", "Gallop"],
 	"world/blade_trap": ["Spin"],
-	"world/camp_banner": ["Idle"],
 }
 
 
